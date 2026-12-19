@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator, Iterator
 from typing import Any, TypeVar
-from urllib.parse import quote, urlsplit
+from urllib.parse import quote, urlsplit, urlunsplit
 
 from .._http import AsyncTransport, Transport, _ScopedTransport, origin_of
 from ..exceptions import PaginationError
@@ -10,6 +10,11 @@ from ..models.common import ListResponse
 
 ItemT = TypeVar("ItemT")
 PageT = TypeVar("PageT", bound=ListResponse[Any])
+
+_PRODUCT_CANONICAL_ORIGINS = {
+    "messaging": "https://messaging.twilio.com",
+    "conversations": "https://conversations.twilio.com",
+}
 
 
 def seg(value: str | int) -> str:
@@ -44,8 +49,11 @@ def next_page_url(page: ListResponse[Any], product_base_url: str) -> str | None:
 
     * ``/2010-04-01`` lists: ``next_page_uri`` (path + query) is followed verbatim,
       resolved against the scheme and host of the product host that served the page.
-    * ``/v1`` lists: ``meta.next_page_url`` is absolute; it is followed only when its
-      scheme and host equal the product host, otherwise :class:`PaginationError`.
+    * ``/v1`` lists: ``meta.next_page_url`` is absolute. A configured-origin link is
+      followed unchanged. A link on the resource's canonical Twilio product origin is
+      rewritten to the configured VoiceML origin, preserving path and query. Every
+      other origin raises :class:`PaginationError` before a request can carry
+      credentials to it.
     """
     link = page.next_link()
     if not link:
@@ -53,12 +61,26 @@ def next_page_url(page: ListResponse[Any], product_base_url: str) -> str | None:
     parts = urlsplit(product_base_url)
     if link.startswith("/"):
         return f"{parts.scheme}://{parts.netloc}{link}"
-    if origin_of(link) != origin_of(product_base_url):
+
+    link_origin = origin_of(link)
+    if link_origin == origin_of(product_base_url):
+        return link
+
+    canonical_origin = _PRODUCT_CANONICAL_ORIGINS.get(page.product) or page.canonical_origin
+    link_parts = urlsplit(link)
+    if (
+        canonical_origin is None
+        or link_parts.username is not None
+        or link_parts.password is not None
+        or link_origin != origin_of(canonical_origin)
+    ):
         raise PaginationError(
             f"refusing to follow next page link to a different origin: {link!r} "
             f"(configured host {parts.scheme}://{parts.netloc})"
         )
-    return link
+    return urlunsplit(
+        (parts.scheme, parts.netloc, link_parts.path, link_parts.query, link_parts.fragment)
+    )
 
 
 class Resource:

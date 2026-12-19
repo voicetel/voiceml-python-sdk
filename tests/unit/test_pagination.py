@@ -24,6 +24,10 @@ def page(
     return {key: items, "page": 0, "page_size": len(items), "next_page_uri": next_uri, **extra}
 
 
+def v1_page(key: str, items: list[dict[str, Any]], next_url: str | None) -> dict[str, Any]:
+    return {key: items, "meta": {"next_page_url": next_url}}
+
+
 class Server:
     """Serves queued JSON bodies and records every request."""
 
@@ -43,11 +47,12 @@ class Server:
             **kwargs,
         )
 
-    def aclient(self) -> AsyncClient:
+    def aclient(self, **kwargs: Any) -> AsyncClient:
         return AsyncClient(
             account_sid=ACCOUNT_SID,
             api_key=API_KEY,
             http_client=httpx.AsyncClient(transport=httpx.MockTransport(self)),
+            **kwargs,
         )
 
 
@@ -147,6 +152,184 @@ def test_v1_next_page_url_on_the_product_host_is_followed() -> None:
         )
         assert [r.sid for r in c.paginate(first)] == ["RL1", "RL2"]
     assert str(server.requests[0].url) == "https://conversations.voicetel.com/v1/Roles?Page=1"
+
+
+CANONICAL_TWO_PAGE_CASES: list[tuple[Any, ...]] = [
+    (
+        "voice",
+        "ip_records",
+        {"sid": "IL1"},
+        {"sid": "IL2"},
+        "voice.twilio.com",
+        "/v1/IpRecords",
+        lambda c: c.voice_v1.ip_records.list(),
+        "default",
+    ),
+    (
+        "monitor",
+        "alerts",
+        {**item("MonitorV1Alert"), "sid": "AL1"},
+        {**item("MonitorV1Alert"), "sid": "AL2"},
+        "monitor.twilio.com",
+        "/v1/Alerts",
+        lambda c: c.monitor_v1.alerts.list(),
+        "default",
+    ),
+    (
+        "pricing",
+        "countries",
+        {"country": "United States", "iso_country": "US"},
+        {"country": "Canada", "iso_country": "CA"},
+        "pricing.twilio.com",
+        "/v1/Voice/Countries",
+        lambda c: c.pricing.v1.voice.countries.list(),
+        "default",
+    ),
+    (
+        "messaging",
+        "services",
+        {"sid": "MG1"},
+        {"sid": "MG2"},
+        "messaging.twilio.com",
+        "/v1/Services",
+        lambda c: c.messaging_v1.services.list(),
+        "messaging",
+    ),
+    (
+        "conversations",
+        "roles",
+        {"sid": "RL1"},
+        {"sid": "RL2"},
+        "conversations.twilio.com",
+        "/v1/Roles",
+        lambda c: c.conversations_v1.roles.list(),
+        "conversations",
+    ),
+]
+
+
+@pytest.mark.parametrize(
+    (
+        "name",
+        "key",
+        "first_item",
+        "second_item",
+        "canonical_host",
+        "path",
+        "load",
+        "product",
+    ),
+    CANONICAL_TWO_PAGE_CASES,
+)
+def test_canonical_product_next_page_url_reaches_the_configured_host(
+    name: str,
+    key: str,
+    first_item: dict[str, Any],
+    second_item: dict[str, Any],
+    canonical_host: str,
+    path: str,
+    load: Callable[[Client], Any],
+    product: str,
+) -> None:
+    continuation = f"{path}?PageSize=1&Page=1&PageToken=PTabc%2B123"
+    server = Server(
+        v1_page(key, [first_item], f"https://{canonical_host}{continuation}"),
+        v1_page(key, [second_item], None),
+    )
+    origins = {
+        "default": "https://api.example.test",
+        "messaging": "https://messaging.example.test",
+        "conversations": "https://conversations.example.test",
+    }
+    with server.client(
+        base_url=origins["default"],
+        messaging_base_url=origins["messaging"],
+        conversations_base_url=origins["conversations"],
+    ) as c:
+        first = load(c)
+        second = c.next_page(first)
+        assert second is not None
+        assert len(second.items) == 1
+        for field, value in second_item.items():
+            assert getattr(second.items[0], field) == value
+        assert c.next_page(second) is None
+
+    expected_origin = origins[product]
+    assert [str(r.url) for r in server.requests] == [
+        f"{expected_origin}{path}",
+        f"{expected_origin}{continuation}",
+    ], name
+    assert server.requests[1].url.raw_path.endswith(b"PageToken=PTabc%2B123")
+    assert all(r.url.host != canonical_host for r in server.requests)
+    assert all(r.headers["Authorization"].startswith("Basic ") for r in server.requests)
+
+
+async def test_async_canonical_product_next_page_uses_the_same_product_routing() -> None:
+    continuation = "/v1/Services?PageSize=1&PageToken=PTnext"
+    server = Server(
+        v1_page(
+            "services",
+            [{"sid": "MG1"}],
+            f"https://messaging.twilio.com{continuation}",
+        ),
+        v1_page("services", [{"sid": "MG2"}], None),
+    )
+    async with server.aclient(
+        base_url="https://api.example.test",
+        messaging_base_url="https://messaging.example.test",
+        conversations_base_url="https://conversations.example.test",
+    ) as c:
+        first = await c.messaging_v1.services.list()
+        second = await c.next_page(first)
+        assert second is not None
+        assert second.items[0].sid == "MG2"
+    assert [str(r.url) for r in server.requests] == [
+        "https://messaging.example.test/v1/Services",
+        f"https://messaging.example.test{continuation}",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("model", "key", "link"),
+    [
+        (
+            MessagingServiceList,
+            "services",
+            "https://conversations.twilio.com/v1/Services?Page=1",
+        ),
+        (
+            ConversationsV1RoleList,
+            "roles",
+            "https://messaging.twilio.com/v1/Roles?Page=1",
+        ),
+    ],
+)
+def test_canonical_origin_must_match_the_page_product(model: Any, key: str, link: str) -> None:
+    server = Server()
+    with server.client() as c:
+        first = model.model_validate(v1_page(key, [], link))
+        with pytest.raises(PaginationError):
+            c.next_page(first)
+    assert server.requests == []
+
+
+@pytest.mark.parametrize(
+    "link",
+    [
+        "http://messaging.twilio.com/v1/Services?Page=1",
+        "https://messaging.twilio.com:444/v1/Services?Page=1",
+        "https://messaging.twilio.com.evil.test/v1/Services?Page=1",
+        "https://messaging.twilio.com@evil.test/v1/Services?Page=1",
+        "https://user:pass@messaging.twilio.com/v1/Services?Page=1",
+    ],
+)
+def test_noncanonical_or_ambiguous_authorities_are_refused(link: str) -> None:
+    server = Server()
+    with server.client() as c:
+        first = MessagingServiceList.model_validate(v1_page("services", [], link))
+        with pytest.raises(PaginationError):
+            c.next_page(first)
+    assert server.requests == []
 
 
 @pytest.mark.parametrize(
