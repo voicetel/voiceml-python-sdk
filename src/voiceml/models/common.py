@@ -36,6 +36,9 @@ class ListResponse(_Base, Generic[T]):
     """
 
     product: ClassVar[Product] = "default"
+    #: Canonical Twilio origin used by this resource's absolute continuation links.
+    #: Messaging and Conversations derive theirs from ``product`` instead.
+    canonical_origin: ClassVar[str | None] = None
     items_field: ClassVar[str] = ""
 
     @classmethod
@@ -91,8 +94,8 @@ class Page(ListResponse[T], Generic[T]):
 class VoiceV1Meta(_Base):
     """``/v1`` list envelope (Voice, Conversations, Messaging, Assistants, Pricing).
 
-    ``next_page_url`` is absolute; the SDK only follows it when it points at the
-    configured product host.
+    ``next_page_url`` is absolute; the SDK follows it on the configured product
+    host or rewrites the resource's canonical Twilio product origin to that host.
     """
 
     first_page_url: str | None = None

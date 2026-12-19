@@ -17,7 +17,7 @@ Six resources live under ``client.voice_v1.*``:
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import ClassVar, Literal
 
 from pydantic import Field
 
@@ -48,6 +48,7 @@ class VoiceV1IpRecord(_Base):
 
 
 class VoiceV1IpRecordList(V1Page[VoiceV1IpRecord]):
+    canonical_origin: ClassVar[str] = "https://voice.twilio.com"
     ip_records: list[VoiceV1IpRecord] = Field(default_factory=list)
 
 
@@ -67,6 +68,7 @@ class VoiceV1SourceIpMapping(_Base):
 
 
 class VoiceV1SourceIpMappingList(V1Page[VoiceV1SourceIpMapping]):
+    canonical_origin: ClassVar[str] = "https://voice.twilio.com"
     source_ip_mappings: list[VoiceV1SourceIpMapping] = Field(default_factory=list)
 
 
@@ -91,6 +93,7 @@ class VoiceV1ByocTrunk(_Base):
 
 
 class VoiceV1ByocTrunkList(V1Page[VoiceV1ByocTrunk]):
+    canonical_origin: ClassVar[str] = "https://voice.twilio.com"
     byoc_trunks: list[VoiceV1ByocTrunk] = Field(default_factory=list)
 
 
@@ -111,6 +114,7 @@ class VoiceV1ConnectionPolicy(_Base):
 
 
 class VoiceV1ConnectionPolicyList(V1Page[VoiceV1ConnectionPolicy]):
+    canonical_origin: ClassVar[str] = "https://voice.twilio.com"
     connection_policies: list[VoiceV1ConnectionPolicy] = Field(default_factory=list)
 
 
@@ -135,6 +139,7 @@ class VoiceV1ConnectionPolicyTarget(_Base):
 
 
 class VoiceV1ConnectionPolicyTargetList(V1Page[VoiceV1ConnectionPolicyTarget]):
+    canonical_origin: ClassVar[str] = "https://voice.twilio.com"
     targets: list[VoiceV1ConnectionPolicyTarget] = Field(default_factory=list)
 
 

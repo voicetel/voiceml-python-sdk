@@ -13,7 +13,7 @@ capped at 1000).
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import ClassVar, Literal
 
 from pydantic import Field
 
@@ -54,4 +54,5 @@ class MonitorV1Alert(_Base):
 
 
 class MonitorV1AlertList(V1Page[MonitorV1Alert]):
+    canonical_origin: ClassVar[str] = "https://monitor.twilio.com"
     alerts: list[MonitorV1Alert] = Field(default_factory=list)

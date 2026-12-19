@@ -9,6 +9,8 @@ a non-NANP destination.
 
 from __future__ import annotations
 
+from typing import ClassVar
+
 from pydantic import Field
 
 from ._base import _Base
@@ -76,6 +78,7 @@ class PricingCountryRef(_Base):
 
 
 class PricingCountriesList(V1Page[PricingCountryRef]):
+    canonical_origin: ClassVar[str] = "https://pricing.twilio.com"
     countries: list[PricingCountryRef] = Field(default_factory=list)
 
 
