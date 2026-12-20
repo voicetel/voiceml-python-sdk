@@ -46,14 +46,14 @@ class CreateQueueRequest(_Request):
     """Body for ``POST /Queues``. Idempotent on ``FriendlyName``."""
 
     friendly_name: str = Field(alias="FriendlyName", max_length=64)
-    max_size: int | None = Field(default=None, alias="MaxSize", ge=0)
+    max_size: int | None = Field(default=None, alias="MaxSize", ge=1, le=5000)
 
 
 class UpdateQueueRequest(_Request):
     """Body for ``POST /Queues/{sid}``."""
 
     friendly_name: str | None = Field(default=None, alias="FriendlyName", max_length=64)
-    max_size: int | None = Field(default=None, alias="MaxSize", ge=0)
+    max_size: int | None = Field(default=None, alias="MaxSize", ge=1, le=5000)
 
 
 class DequeueRequest(_Request):

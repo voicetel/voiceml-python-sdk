@@ -2,7 +2,7 @@
 
 The official Python client for the [VoiceML REST API](https://voicetel.com/docs/api/v0.9/voiceml/) — VoiceTel's Twilio-compatible voice, messaging and answering-machine-detection API — with typed, async-ready Python.
 
-![Version](https://img.shields.io/badge/version-0.9.7-blue)
+![Version](https://img.shields.io/badge/version-0.9.8-blue)
 ![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue)
 ![License](https://img.shields.io/badge/license-MIT%20%2B%20Commons%20Clause-green)
 [![CI](https://github.com/voicetel/voiceml-python-sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/voicetel/voiceml-python-sdk/actions/workflows/ci.yml)
@@ -31,7 +31,7 @@ The official Python client for the [VoiceML REST API](https://voicetel.com/docs/
 ## ✨ Features
 
 ### 🛡️ Typed end to end
-- **All 333 of the 333 operations** in the published OpenAPI document are covered. A spec-driven contract test calls every SDK method and checks method, path, host, auth and parameters against the spec.
+- **All 346 of the 346 operations** in the published OpenAPI document are covered. A spec-driven contract test calls every SDK method and checks method, path, host, auth and parameters against the spec.
 - **Pydantic v2 models** for requests and responses. Request models reject unknown fields and out-of-range enum values before anything is sent; response models tolerate `null`s, new enum values and new fields, so a server-side addition never breaks your code.
 - **Autocomplete everywhere** — `Call.sid`, `Recording.duration`, `Queue.current_size`, `Message.from_` (the wire field `from`) and `Message.to` are all typed.
 
@@ -51,7 +51,7 @@ The official Python client for the [VoiceML REST API](https://voicetel.com/docs/
 pip install voiceml
 ```
 
-Requires Python 3.10 or later. CI tests 3.10, 3.11, 3.12 and 3.13, plus the minimum supported `httpx` (0.27) and `pydantic` (2.8).
+Requires Python 3.10 or later. CI tests 3.10, 3.11, 3.12 and 3.13, plus the minimum supported `httpx` (0.28.1) and `pydantic` (2.8).
 
 > This README documents the `main` branch. Changes not yet on PyPI are listed under **Unreleased** in [CHANGELOG.md](CHANGELOG.md).
 

@@ -118,7 +118,7 @@ class PricingMessagingCountry(_Base):
 class PricingPhoneNumberCountry(_Base):
     country: str | None = None
     iso_country: str | None = None
-    phone_number_prices: list[PricingPhoneNumberPrice] = Field(default_factory=list)
+    phone_number_prices: list[PricingPhoneNumberPrice] | None = None
     price_unit: str | None = None
     url: str | None = None
 

@@ -40,8 +40,10 @@ CountriesT = TypeVar("CountriesT")
 NumbersT = TypeVar("NumbersT")
 
 
-def _page_params(*, page_size: int | None) -> dict[str, object]:
-    return {"PageSize": page_size}
+def _page_params(
+    *, page: int | None, page_size: int | None, page_token: str | None
+) -> dict[str, object]:
+    return {"Page": page, "PageSize": page_size, "PageToken": page_token}
 
 
 # ===========================================================================
@@ -57,9 +59,19 @@ class _PricingCountriesResource(Generic[ModelT]):
         self._base = base_path
         self._model = model
 
-    def list(self, *, page_size: int | None = None) -> PricingCountriesList:
+    def list(
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
+    ) -> PricingCountriesList:
         return PricingCountriesList.model_validate(
-            self._t.request("GET", self._base, params=_page_params(page_size=page_size))
+            self._t.request(
+                "GET",
+                self._base,
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
+            )
         )
 
     def fetch(self, iso_country: str) -> ModelT:
@@ -180,9 +192,19 @@ class _PricingCountriesAsyncResource(Generic[ModelT]):
         self._base = base_path
         self._model = model
 
-    async def list(self, *, page_size: int | None = None) -> PricingCountriesList:
+    async def list(
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
+    ) -> PricingCountriesList:
         return PricingCountriesList.model_validate(
-            await self._t.request("GET", self._base, params=_page_params(page_size=page_size))
+            await self._t.request(
+                "GET",
+                self._base,
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
+            )
         )
 
     async def fetch(self, iso_country: str) -> ModelT:

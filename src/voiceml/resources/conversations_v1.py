@@ -135,8 +135,10 @@ from ._base import path
 # ---------------------------------------------------------------------------
 
 
-def _page_params(*, page_size: int | None) -> dict[str, object]:
-    return {"PageSize": page_size}
+def _page_params(
+    *, page: int | None, page_size: int | None, page_token: str | None
+) -> dict[str, object]:
+    return {"Page": page, "PageSize": page_size, "PageToken": page_token}
 
 
 def _conversation_create_form(
@@ -205,10 +207,18 @@ class _ConversationsV1MessageReceiptsResource:
         return path(*parts)
 
     def list(
-        self, *, page_size: int | None = None
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
     ) -> ConversationsV1ConversationMessageReceiptList:
         return ConversationsV1ConversationMessageReceiptList.model_validate(
-            self._t.request("GET", self._root(), params=_page_params(page_size=page_size))
+            self._t.request(
+                "GET",
+                self._root(),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
+            )
         )
 
     def fetch(self, sid: str) -> ConversationsV1ConversationMessageReceipt:
@@ -246,9 +256,19 @@ class _ConversationsV1MessagesResource:
             self._t.request("POST", self._root(), data=body_form)
         )
 
-    def list(self, *, page_size: int | None = None) -> ConversationsV1ConversationMessageList:
+    def list(
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
+    ) -> ConversationsV1ConversationMessageList:
         return ConversationsV1ConversationMessageList.model_validate(
-            self._t.request("GET", self._root(), params=_page_params(page_size=page_size))
+            self._t.request(
+                "GET",
+                self._root(),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
+            )
         )
 
     def fetch(self, message_sid: str) -> ConversationsV1ConversationMessage:
@@ -311,9 +331,19 @@ class _ConversationsV1ParticipantsResource:
             self._t.request("POST", self._root(), data=body)
         )
 
-    def list(self, *, page_size: int | None = None) -> ConversationsV1ConversationParticipantList:
+    def list(
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
+    ) -> ConversationsV1ConversationParticipantList:
         return ConversationsV1ConversationParticipantList.model_validate(
-            self._t.request("GET", self._root(), params=_page_params(page_size=page_size))
+            self._t.request(
+                "GET",
+                self._root(),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
+            )
         )
 
     def fetch(self, participant_sid: str) -> ConversationsV1ConversationParticipant:
@@ -377,9 +407,19 @@ class _ConversationsV1WebhooksResource:
             self._t.request("POST", self._root(), data=body)
         )
 
-    def list(self, *, page_size: int | None = None) -> ConversationsV1ConversationScopedWebhookList:
+    def list(
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
+    ) -> ConversationsV1ConversationScopedWebhookList:
         return ConversationsV1ConversationScopedWebhookList.model_validate(
-            self._t.request("GET", self._root(), params=_page_params(page_size=page_size))
+            self._t.request(
+                "GET",
+                self._root(),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
+            )
         )
 
     def fetch(self, webhook_sid: str) -> ConversationsV1ConversationScopedWebhook:
@@ -462,12 +502,18 @@ class _ConversationsCallable:
             )
         )
 
-    def list(self, *, page_size: int | None = None) -> ConversationsV1ConversationList:
+    def list(
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
+    ) -> ConversationsV1ConversationList:
         return ConversationsV1ConversationList.model_validate(
             self._t.request(
                 "GET",
                 path("v1", "Conversations"),
-                params=_page_params(page_size=page_size),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
             )
         )
 
@@ -528,9 +574,19 @@ class _ConversationsV1RolesResource:
             self._t.request("POST", path("v1", "Roles"), data=body)
         )
 
-    def list(self, *, page_size: int | None = None) -> ConversationsV1RoleList:
+    def list(
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
+    ) -> ConversationsV1RoleList:
         return ConversationsV1RoleList.model_validate(
-            self._t.request("GET", path("v1", "Roles"), params=_page_params(page_size=page_size))
+            self._t.request(
+                "GET",
+                path("v1", "Roles"),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
+            )
         )
 
     def fetch(self, sid: str) -> ConversationsV1Role:
@@ -557,9 +613,19 @@ class _ConversationsV1UserConversationsResource:
         parts = ["v1", "Users", self._user, "Conversations", *tail]
         return path(*parts)
 
-    def list(self, *, page_size: int | None = None) -> ConversationsV1UserConversationList:
+    def list(
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
+    ) -> ConversationsV1UserConversationList:
         return ConversationsV1UserConversationList.model_validate(
-            self._t.request("GET", self._root(), params=_page_params(page_size=page_size))
+            self._t.request(
+                "GET",
+                self._root(),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
+            )
         )
 
     def fetch(self, conversation_sid: str) -> ConversationsV1UserConversation:
@@ -622,9 +688,19 @@ class _ConversationsV1UsersCallable:
             self._t.request("POST", path("v1", "Users"), data=body)
         )
 
-    def list(self, *, page_size: int | None = None) -> ConversationsV1UserList:
+    def list(
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
+    ) -> ConversationsV1UserList:
         return ConversationsV1UserList.model_validate(
-            self._t.request("GET", path("v1", "Users"), params=_page_params(page_size=page_size))
+            self._t.request(
+                "GET",
+                path("v1", "Users"),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
+            )
         )
 
     def fetch(self, sid: str) -> ConversationsV1User:
@@ -679,10 +755,18 @@ class _ConversationsV1CredentialsResource:
             self._t.request("POST", path("v1", "Credentials"), data=body)
         )
 
-    def list(self, *, page_size: int | None = None) -> ConversationsV1CredentialList:
+    def list(
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
+    ) -> ConversationsV1CredentialList:
         return ConversationsV1CredentialList.model_validate(
             self._t.request(
-                "GET", path("v1", "Credentials"), params=_page_params(page_size=page_size)
+                "GET",
+                path("v1", "Credentials"),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
             )
         )
 
@@ -778,12 +862,18 @@ class _ConversationsV1ConfigAddressesResource:
             self._t.request("POST", path("v1", "Configuration", "Addresses"), data=body)
         )
 
-    def list(self, *, page_size: int | None = None) -> ConversationsV1ConfigAddressList:
+    def list(
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
+    ) -> ConversationsV1ConfigAddressList:
         return ConversationsV1ConfigAddressList.model_validate(
             self._t.request(
                 "GET",
                 path("v1", "Configuration", "Addresses"),
-                params=_page_params(page_size=page_size),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
             )
         )
 
@@ -856,7 +946,9 @@ class _ConversationsV1ParticipantConversationsResource:
         *,
         identity: str | None = None,
         address: str | None = None,
+        page: int | None = None,
         page_size: int | None = None,
+        page_token: str | None = None,
     ) -> ConversationsV1ParticipantConversationList:
         return ConversationsV1ParticipantConversationList.model_validate(
             self._t.request(
@@ -865,7 +957,9 @@ class _ConversationsV1ParticipantConversationsResource:
                 params={
                     "Identity": identity,
                     "Address": address,
+                    "Page": page,
                     "PageSize": page_size,
+                    "PageToken": page_token,
                 },
             )
         )
@@ -922,9 +1016,19 @@ class _ConversationsV1ServicesResource:
             self._t.request("POST", path("v1", "Services"), data=body)
         )
 
-    def list(self, *, page_size: int | None = None) -> ConversationsV1ServiceList:
+    def list(
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
+    ) -> ConversationsV1ServiceList:
         return ConversationsV1ServiceList.model_validate(
-            self._t.request("GET", path("v1", "Services"), params=_page_params(page_size=page_size))
+            self._t.request(
+                "GET",
+                path("v1", "Services"),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
+            )
         )
 
     def fetch(self, chat_service_sid: str) -> ConversationsV1Service:
@@ -970,10 +1074,18 @@ class _AsyncConversationsV1MessageReceiptsResource:
         return path(*parts)
 
     async def list(
-        self, *, page_size: int | None = None
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
     ) -> ConversationsV1ConversationMessageReceiptList:
         return ConversationsV1ConversationMessageReceiptList.model_validate(
-            await self._t.request("GET", self._root(), params=_page_params(page_size=page_size))
+            await self._t.request(
+                "GET",
+                self._root(),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
+            )
         )
 
     async def fetch(self, sid: str) -> ConversationsV1ConversationMessageReceipt:
@@ -1009,9 +1121,19 @@ class _AsyncConversationsV1MessagesResource:
             await self._t.request("POST", self._root(), data=body_form)
         )
 
-    async def list(self, *, page_size: int | None = None) -> ConversationsV1ConversationMessageList:
+    async def list(
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
+    ) -> ConversationsV1ConversationMessageList:
         return ConversationsV1ConversationMessageList.model_validate(
-            await self._t.request("GET", self._root(), params=_page_params(page_size=page_size))
+            await self._t.request(
+                "GET",
+                self._root(),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
+            )
         )
 
     async def fetch(self, message_sid: str) -> ConversationsV1ConversationMessage:
@@ -1073,10 +1195,18 @@ class _AsyncConversationsV1ParticipantsResource:
         )
 
     async def list(
-        self, *, page_size: int | None = None
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
     ) -> ConversationsV1ConversationParticipantList:
         return ConversationsV1ConversationParticipantList.model_validate(
-            await self._t.request("GET", self._root(), params=_page_params(page_size=page_size))
+            await self._t.request(
+                "GET",
+                self._root(),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
+            )
         )
 
     async def fetch(self, participant_sid: str) -> ConversationsV1ConversationParticipant:
@@ -1139,10 +1269,18 @@ class _AsyncConversationsV1WebhooksResource:
         )
 
     async def list(
-        self, *, page_size: int | None = None
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
     ) -> ConversationsV1ConversationScopedWebhookList:
         return ConversationsV1ConversationScopedWebhookList.model_validate(
-            await self._t.request("GET", self._root(), params=_page_params(page_size=page_size))
+            await self._t.request(
+                "GET",
+                self._root(),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
+            )
         )
 
     async def fetch(self, webhook_sid: str) -> ConversationsV1ConversationScopedWebhook:
@@ -1216,12 +1354,18 @@ class _AsyncConversationsCallable:
             )
         )
 
-    async def list(self, *, page_size: int | None = None) -> ConversationsV1ConversationList:
+    async def list(
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
+    ) -> ConversationsV1ConversationList:
         return ConversationsV1ConversationList.model_validate(
             await self._t.request(
                 "GET",
                 path("v1", "Conversations"),
-                params=_page_params(page_size=page_size),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
             )
         )
 
@@ -1282,10 +1426,18 @@ class _AsyncConversationsV1RolesResource:
             await self._t.request("POST", path("v1", "Roles"), data=body)
         )
 
-    async def list(self, *, page_size: int | None = None) -> ConversationsV1RoleList:
+    async def list(
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
+    ) -> ConversationsV1RoleList:
         return ConversationsV1RoleList.model_validate(
             await self._t.request(
-                "GET", path("v1", "Roles"), params=_page_params(page_size=page_size)
+                "GET",
+                path("v1", "Roles"),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
             )
         )
 
@@ -1313,9 +1465,19 @@ class _AsyncConversationsV1UserConversationsResource:
         parts = ["v1", "Users", self._user, "Conversations", *tail]
         return path(*parts)
 
-    async def list(self, *, page_size: int | None = None) -> ConversationsV1UserConversationList:
+    async def list(
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
+    ) -> ConversationsV1UserConversationList:
         return ConversationsV1UserConversationList.model_validate(
-            await self._t.request("GET", self._root(), params=_page_params(page_size=page_size))
+            await self._t.request(
+                "GET",
+                self._root(),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
+            )
         )
 
     async def fetch(self, conversation_sid: str) -> ConversationsV1UserConversation:
@@ -1374,10 +1536,18 @@ class _AsyncConversationsV1UsersCallable:
             await self._t.request("POST", path("v1", "Users"), data=body)
         )
 
-    async def list(self, *, page_size: int | None = None) -> ConversationsV1UserList:
+    async def list(
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
+    ) -> ConversationsV1UserList:
         return ConversationsV1UserList.model_validate(
             await self._t.request(
-                "GET", path("v1", "Users"), params=_page_params(page_size=page_size)
+                "GET",
+                path("v1", "Users"),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
             )
         )
 
@@ -1435,10 +1605,18 @@ class _AsyncConversationsV1CredentialsResource:
             await self._t.request("POST", path("v1", "Credentials"), data=body)
         )
 
-    async def list(self, *, page_size: int | None = None) -> ConversationsV1CredentialList:
+    async def list(
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
+    ) -> ConversationsV1CredentialList:
         return ConversationsV1CredentialList.model_validate(
             await self._t.request(
-                "GET", path("v1", "Credentials"), params=_page_params(page_size=page_size)
+                "GET",
+                path("v1", "Credentials"),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
             )
         )
 
@@ -1534,12 +1712,18 @@ class _AsyncConversationsV1ConfigAddressesResource:
             await self._t.request("POST", path("v1", "Configuration", "Addresses"), data=body)
         )
 
-    async def list(self, *, page_size: int | None = None) -> ConversationsV1ConfigAddressList:
+    async def list(
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
+    ) -> ConversationsV1ConfigAddressList:
         return ConversationsV1ConfigAddressList.model_validate(
             await self._t.request(
                 "GET",
                 path("v1", "Configuration", "Addresses"),
-                params=_page_params(page_size=page_size),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
             )
         )
 
@@ -1610,7 +1794,9 @@ class _AsyncConversationsV1ParticipantConversationsResource:
         *,
         identity: str | None = None,
         address: str | None = None,
+        page: int | None = None,
         page_size: int | None = None,
+        page_token: str | None = None,
     ) -> ConversationsV1ParticipantConversationList:
         return ConversationsV1ParticipantConversationList.model_validate(
             await self._t.request(
@@ -1619,7 +1805,9 @@ class _AsyncConversationsV1ParticipantConversationsResource:
                 params={
                     "Identity": identity,
                     "Address": address,
+                    "Page": page,
                     "PageSize": page_size,
+                    "PageToken": page_token,
                 },
             )
         )
@@ -1671,10 +1859,18 @@ class _AsyncConversationsV1ServicesResource:
             await self._t.request("POST", path("v1", "Services"), data=body)
         )
 
-    async def list(self, *, page_size: int | None = None) -> ConversationsV1ServiceList:
+    async def list(
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
+    ) -> ConversationsV1ServiceList:
         return ConversationsV1ServiceList.model_validate(
             await self._t.request(
-                "GET", path("v1", "Services"), params=_page_params(page_size=page_size)
+                "GET",
+                path("v1", "Services"),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
             )
         )
 
@@ -1748,10 +1944,18 @@ class _ConversationsV1ServiceMessageReceiptsResource:
         )
 
     def list(
-        self, *, page_size: int | None = None
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
     ) -> ConversationsV1ServiceConversationMessageReceiptList:
         return ConversationsV1ServiceConversationMessageReceiptList.model_validate(
-            self._t.request("GET", self._root(), params=_page_params(page_size=page_size))
+            self._t.request(
+                "GET",
+                self._root(),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
+            )
         )
 
     def fetch(self, sid: str) -> ConversationsV1ServiceConversationMessageReceipt:
@@ -1792,10 +1996,18 @@ class _ConversationsV1ServiceMessagesResource:
         )
 
     def list(
-        self, *, page_size: int | None = None
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
     ) -> ConversationsV1ServiceConversationMessageList:
         return ConversationsV1ServiceConversationMessageList.model_validate(
-            self._t.request("GET", self._root(), params=_page_params(page_size=page_size))
+            self._t.request(
+                "GET",
+                self._root(),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
+            )
         )
 
     def fetch(self, message_sid: str) -> ConversationsV1ServiceConversationMessage:
@@ -1863,10 +2075,18 @@ class _ConversationsV1ServiceParticipantsResource:
         )
 
     def list(
-        self, *, page_size: int | None = None
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
     ) -> ConversationsV1ServiceConversationParticipantList:
         return ConversationsV1ServiceConversationParticipantList.model_validate(
-            self._t.request("GET", self._root(), params=_page_params(page_size=page_size))
+            self._t.request(
+                "GET",
+                self._root(),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
+            )
         )
 
     def fetch(self, participant_sid: str) -> ConversationsV1ServiceConversationParticipant:
@@ -1925,10 +2145,18 @@ class _ConversationsV1ServiceConversationWebhooksResource:
         )
 
     def list(
-        self, *, page_size: int | None = None
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
     ) -> ConversationsV1ServiceConversationScopedWebhookList:
         return ConversationsV1ServiceConversationScopedWebhookList.model_validate(
-            self._t.request("GET", self._root(), params=_page_params(page_size=page_size))
+            self._t.request(
+                "GET",
+                self._root(),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
+            )
         )
 
     def fetch(self, webhook_sid: str) -> ConversationsV1ServiceConversationScopedWebhook:
@@ -2011,9 +2239,19 @@ class _ConversationsV1ServiceConversationsCallable:
             self._t.request("POST", self._root(), data=body)
         )
 
-    def list(self, *, page_size: int | None = None) -> ConversationsV1ServiceConversationList:
+    def list(
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
+    ) -> ConversationsV1ServiceConversationList:
         return ConversationsV1ServiceConversationList.model_validate(
-            self._t.request("GET", self._root(), params=_page_params(page_size=page_size))
+            self._t.request(
+                "GET",
+                self._root(),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
+            )
         )
 
     def fetch(self, conversation_sid: str) -> ConversationsV1ServiceConversation:
@@ -2074,9 +2312,19 @@ class _ConversationsV1ServiceRolesResource:
             self._t.request("POST", self._root(), data=body)
         )
 
-    def list(self, *, page_size: int | None = None) -> ConversationsV1ServiceRoleList:
+    def list(
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
+    ) -> ConversationsV1ServiceRoleList:
         return ConversationsV1ServiceRoleList.model_validate(
-            self._t.request("GET", self._root(), params=_page_params(page_size=page_size))
+            self._t.request(
+                "GET",
+                self._root(),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
+            )
         )
 
     def fetch(self, sid: str) -> ConversationsV1ServiceRole:
@@ -2103,9 +2351,19 @@ class _ConversationsV1ServiceUserConversationsResource:
     def _root(self, *tail: str) -> str:
         return _service_root(self._svc, "Users", self._user, "Conversations", *tail)
 
-    def list(self, *, page_size: int | None = None) -> ConversationsV1ServiceUserConversationList:
+    def list(
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
+    ) -> ConversationsV1ServiceUserConversationList:
         return ConversationsV1ServiceUserConversationList.model_validate(
-            self._t.request("GET", self._root(), params=_page_params(page_size=page_size))
+            self._t.request(
+                "GET",
+                self._root(),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
+            )
         )
 
 
@@ -2149,9 +2407,19 @@ class _ConversationsV1ServiceUsersCallable:
             self._t.request("POST", self._root(), data=body)
         )
 
-    def list(self, *, page_size: int | None = None) -> ConversationsV1ServiceUserList:
+    def list(
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
+    ) -> ConversationsV1ServiceUserList:
         return ConversationsV1ServiceUserList.model_validate(
-            self._t.request("GET", self._root(), params=_page_params(page_size=page_size))
+            self._t.request(
+                "GET",
+                self._root(),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
+            )
         )
 
     def fetch(self, sid: str) -> ConversationsV1ServiceUser:
@@ -2193,7 +2461,9 @@ class _ConversationsV1ServiceBindingsResource:
         *,
         binding_type: Literal["apn", "gcm", "fcm", "twilsock"] | None = None,
         identity: str | None = None,
+        page: int | None = None,
         page_size: int | None = None,
+        page_token: str | None = None,
     ) -> ConversationsV1ServiceBindingList:
         return ConversationsV1ServiceBindingList.model_validate(
             self._t.request(
@@ -2202,7 +2472,9 @@ class _ConversationsV1ServiceBindingsResource:
                 params={
                     "BindingType": binding_type,
                     "Identity": identity,
+                    "Page": page,
                     "PageSize": page_size,
+                    "PageToken": page_token,
                 },
             )
         )
@@ -2351,7 +2623,9 @@ class _ConversationsV1ServiceParticipantConversationsResource:
         *,
         identity: str | None = None,
         address: str | None = None,
+        page: int | None = None,
         page_size: int | None = None,
+        page_token: str | None = None,
     ) -> ConversationsV1ServiceParticipantConversationList:
         return ConversationsV1ServiceParticipantConversationList.model_validate(
             self._t.request(
@@ -2360,7 +2634,9 @@ class _ConversationsV1ServiceParticipantConversationsResource:
                 params={
                     "Identity": identity,
                     "Address": address,
+                    "Page": page,
                     "PageSize": page_size,
+                    "PageToken": page_token,
                 },
             )
         )
@@ -2456,10 +2732,18 @@ class _AsyncConversationsV1ServiceMessageReceiptsResource:
         )
 
     async def list(
-        self, *, page_size: int | None = None
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
     ) -> ConversationsV1ServiceConversationMessageReceiptList:
         return ConversationsV1ServiceConversationMessageReceiptList.model_validate(
-            await self._t.request("GET", self._root(), params=_page_params(page_size=page_size))
+            await self._t.request(
+                "GET",
+                self._root(),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
+            )
         )
 
     async def fetch(self, sid: str) -> ConversationsV1ServiceConversationMessageReceipt:
@@ -2498,10 +2782,18 @@ class _AsyncConversationsV1ServiceMessagesResource:
         )
 
     async def list(
-        self, *, page_size: int | None = None
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
     ) -> ConversationsV1ServiceConversationMessageList:
         return ConversationsV1ServiceConversationMessageList.model_validate(
-            await self._t.request("GET", self._root(), params=_page_params(page_size=page_size))
+            await self._t.request(
+                "GET",
+                self._root(),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
+            )
         )
 
     async def fetch(self, message_sid: str) -> ConversationsV1ServiceConversationMessage:
@@ -2567,10 +2859,18 @@ class _AsyncConversationsV1ServiceParticipantsResource:
         )
 
     async def list(
-        self, *, page_size: int | None = None
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
     ) -> ConversationsV1ServiceConversationParticipantList:
         return ConversationsV1ServiceConversationParticipantList.model_validate(
-            await self._t.request("GET", self._root(), params=_page_params(page_size=page_size))
+            await self._t.request(
+                "GET",
+                self._root(),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
+            )
         )
 
     async def fetch(self, participant_sid: str) -> ConversationsV1ServiceConversationParticipant:
@@ -2627,10 +2927,18 @@ class _AsyncConversationsV1ServiceConversationWebhooksResource:
         )
 
     async def list(
-        self, *, page_size: int | None = None
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
     ) -> ConversationsV1ServiceConversationScopedWebhookList:
         return ConversationsV1ServiceConversationScopedWebhookList.model_validate(
-            await self._t.request("GET", self._root(), params=_page_params(page_size=page_size))
+            await self._t.request(
+                "GET",
+                self._root(),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
+            )
         )
 
     async def fetch(self, webhook_sid: str) -> ConversationsV1ServiceConversationScopedWebhook:
@@ -2709,9 +3017,19 @@ class _AsyncConversationsV1ServiceConversationsCallable:
             await self._t.request("POST", self._root(), data=body)
         )
 
-    async def list(self, *, page_size: int | None = None) -> ConversationsV1ServiceConversationList:
+    async def list(
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
+    ) -> ConversationsV1ServiceConversationList:
         return ConversationsV1ServiceConversationList.model_validate(
-            await self._t.request("GET", self._root(), params=_page_params(page_size=page_size))
+            await self._t.request(
+                "GET",
+                self._root(),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
+            )
         )
 
     async def fetch(self, conversation_sid: str) -> ConversationsV1ServiceConversation:
@@ -2770,9 +3088,19 @@ class _AsyncConversationsV1ServiceRolesResource:
             await self._t.request("POST", self._root(), data=body)
         )
 
-    async def list(self, *, page_size: int | None = None) -> ConversationsV1ServiceRoleList:
+    async def list(
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
+    ) -> ConversationsV1ServiceRoleList:
         return ConversationsV1ServiceRoleList.model_validate(
-            await self._t.request("GET", self._root(), params=_page_params(page_size=page_size))
+            await self._t.request(
+                "GET",
+                self._root(),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
+            )
         )
 
     async def fetch(self, sid: str) -> ConversationsV1ServiceRole:
@@ -2800,10 +3128,18 @@ class _AsyncConversationsV1ServiceUserConversationsResource:
         return _service_root(self._svc, "Users", self._user, "Conversations", *tail)
 
     async def list(
-        self, *, page_size: int | None = None
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
     ) -> ConversationsV1ServiceUserConversationList:
         return ConversationsV1ServiceUserConversationList.model_validate(
-            await self._t.request("GET", self._root(), params=_page_params(page_size=page_size))
+            await self._t.request(
+                "GET",
+                self._root(),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
+            )
         )
 
 
@@ -2843,9 +3179,19 @@ class _AsyncConversationsV1ServiceUsersCallable:
             await self._t.request("POST", self._root(), data=body)
         )
 
-    async def list(self, *, page_size: int | None = None) -> ConversationsV1ServiceUserList:
+    async def list(
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
+    ) -> ConversationsV1ServiceUserList:
         return ConversationsV1ServiceUserList.model_validate(
-            await self._t.request("GET", self._root(), params=_page_params(page_size=page_size))
+            await self._t.request(
+                "GET",
+                self._root(),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
+            )
         )
 
     async def fetch(self, sid: str) -> ConversationsV1ServiceUser:
@@ -2887,7 +3233,9 @@ class _AsyncConversationsV1ServiceBindingsResource:
         *,
         binding_type: Literal["apn", "gcm", "fcm", "twilsock"] | None = None,
         identity: str | None = None,
+        page: int | None = None,
         page_size: int | None = None,
+        page_token: str | None = None,
     ) -> ConversationsV1ServiceBindingList:
         return ConversationsV1ServiceBindingList.model_validate(
             await self._t.request(
@@ -2896,7 +3244,9 @@ class _AsyncConversationsV1ServiceBindingsResource:
                 params={
                     "BindingType": binding_type,
                     "Identity": identity,
+                    "Page": page,
                     "PageSize": page_size,
+                    "PageToken": page_token,
                 },
             )
         )
@@ -3043,7 +3393,9 @@ class _AsyncConversationsV1ServiceParticipantConversationsResource:
         *,
         identity: str | None = None,
         address: str | None = None,
+        page: int | None = None,
         page_size: int | None = None,
+        page_token: str | None = None,
     ) -> ConversationsV1ServiceParticipantConversationList:
         return ConversationsV1ServiceParticipantConversationList.model_validate(
             await self._t.request(
@@ -3052,7 +3404,9 @@ class _AsyncConversationsV1ServiceParticipantConversationsResource:
                 params={
                     "Identity": identity,
                     "Address": address,
+                    "Page": page,
                     "PageSize": page_size,
+                    "PageToken": page_token,
                 },
             )
         )

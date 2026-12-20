@@ -7,7 +7,13 @@ from typing import Literal
 from pydantic import Field
 
 from ._base import _Base, _Request
-from .calls import CallStatusCallbackEvent
+from .calls import (
+    CallStatusCallbackEvent,
+    HttpMethod,
+    MachineDetectionMode,
+    RecordingChannelsLayout,
+    RecordingTrack,
+)
 from .common import Page
 
 ConferenceStatus = Literal["init", "in-progress", "completed"]
@@ -69,18 +75,26 @@ class ParticipantList(Page[Participant]):
 
 
 class EndConferenceRequest(_Request):
-    """v1 supports only ``Status=completed``."""
+    """Conference update; ``Status=completed`` is optional when only announcing."""
 
-    status: Literal["completed"] = Field(alias="Status")
+    status: Literal["completed"] | None = Field(default=None, alias="Status")
+    announce_url: str | None = Field(default=None, alias="AnnounceUrl")
+    announce_method: HttpMethod | None = Field(default=None, alias="AnnounceMethod")
 
 
 class UpdateParticipantRequest(_Request):
-    """At least one of ``muted`` / ``hold`` must be set."""
+    """Participant update; only supplied fields are sent."""
 
     muted: bool | None = Field(default=None, alias="Muted")
     hold: bool | None = Field(default=None, alias="Hold")
     coaching: bool | None = Field(default=None, alias="Coaching")
     call_sid_to_coach: str | None = Field(default=None, alias="CallSidToCoach")
+    announce_url: str | None = Field(default=None, alias="AnnounceUrl")
+    announce_method: HttpMethod | None = Field(default=None, alias="AnnounceMethod")
+    beep_on_exit: bool | None = Field(default=None, alias="BeepOnExit")
+    end_conference_on_exit: bool | None = Field(default=None, alias="EndConferenceOnExit")
+    hold_url: str | None = Field(default=None, alias="HoldUrl")
+    hold_method: HttpMethod | None = Field(default=None, alias="HoldMethod")
 
 
 class CreateParticipantRequest(_Request):
@@ -111,3 +125,43 @@ class CreateParticipantRequest(_Request):
     conference_status_callback_event: str | None = Field(
         default=None, alias="ConferenceStatusCallbackEvent"
     )
+    amd_status_callback: str | None = Field(default=None, alias="AmdStatusCallback")
+    amd_status_callback_method: HttpMethod | None = Field(
+        default=None, alias="AmdStatusCallbackMethod"
+    )
+    beep: str | None = Field(default=None, alias="Beep")
+    conference_record: str | None = Field(default=None, alias="ConferenceRecord")
+    conference_recording_status_callback: str | None = Field(
+        default=None, alias="ConferenceRecordingStatusCallback"
+    )
+    conference_recording_status_callback_event: list[str] | None = Field(
+        default=None, alias="ConferenceRecordingStatusCallbackEvent"
+    )
+    conference_recording_status_callback_method: HttpMethod | None = Field(
+        default=None, alias="ConferenceRecordingStatusCallbackMethod"
+    )
+    conference_trim: str | None = Field(default=None, alias="ConferenceTrim")
+    machine_detection: MachineDetectionMode | None = Field(default=None, alias="MachineDetection")
+    machine_detection_silence_timeout: int | None = Field(
+        default=None, alias="MachineDetectionSilenceTimeout"
+    )
+    machine_detection_speech_end_threshold: int | None = Field(
+        default=None, alias="MachineDetectionSpeechEndThreshold"
+    )
+    machine_detection_speech_threshold: int | None = Field(
+        default=None, alias="MachineDetectionSpeechThreshold"
+    )
+    machine_detection_timeout: int | None = Field(default=None, alias="MachineDetectionTimeout")
+    max_participants: int | None = Field(default=None, alias="MaxParticipants")
+    record: bool | None = Field(default=None, alias="Record")
+    recording_channels: RecordingChannelsLayout | None = Field(
+        default=None, alias="RecordingChannels"
+    )
+    recording_status_callback: str | None = Field(default=None, alias="RecordingStatusCallback")
+    recording_status_callback_method: HttpMethod | None = Field(
+        default=None, alias="RecordingStatusCallbackMethod"
+    )
+    recording_track: RecordingTrack | None = Field(default=None, alias="RecordingTrack")
+    trim: str | None = Field(default=None, alias="Trim")
+    wait_method: HttpMethod | None = Field(default=None, alias="WaitMethod")
+    wait_url: str | None = Field(default=None, alias="WaitUrl")

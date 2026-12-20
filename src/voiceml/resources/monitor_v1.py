@@ -26,13 +26,17 @@ def _list_params(
     log_level: MonitorV1LogLevel | None,
     start_date: str | None,
     end_date: str | None,
+    page: int | None,
     page_size: int | None,
+    page_token: str | None,
 ) -> dict[str, object]:
     return {
         "LogLevel": log_level,
         "StartDate": start_date,
         "EndDate": end_date,
+        "Page": page,
         "PageSize": page_size,
+        "PageToken": page_token,
     }
 
 
@@ -45,7 +49,9 @@ class MonitorV1AlertsResource(Resource):
         log_level: MonitorV1LogLevel | None = None,
         start_date: str | None = None,
         end_date: str | None = None,
+        page: int | None = None,
         page_size: int | None = None,
+        page_token: str | None = None,
     ) -> MonitorV1AlertList:
         """Return a single page of alerts, optionally filtered.
 
@@ -60,7 +66,9 @@ class MonitorV1AlertsResource(Resource):
                     log_level=log_level,
                     start_date=start_date,
                     end_date=end_date,
+                    page=page,
                     page_size=page_size,
+                    page_token=page_token,
                 ),
             )
         )
@@ -108,7 +116,9 @@ class MonitorV1AlertsAsyncResource(AsyncResource):
         log_level: MonitorV1LogLevel | None = None,
         start_date: str | None = None,
         end_date: str | None = None,
+        page: int | None = None,
         page_size: int | None = None,
+        page_token: str | None = None,
     ) -> MonitorV1AlertList:
         return MonitorV1AlertList.model_validate(
             await self._t.request(
@@ -118,7 +128,9 @@ class MonitorV1AlertsAsyncResource(AsyncResource):
                     log_level=log_level,
                     start_date=start_date,
                     end_date=end_date,
+                    page=page,
                     page_size=page_size,
+                    page_token=page_token,
                 ),
             )
         )

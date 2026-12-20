@@ -48,7 +48,7 @@ BASE = "https://voiceml.voicetel.com"
 
 
 def test_version_is_set():
-    assert __version__ == "0.9.7"
+    assert __version__ == "0.9.8"
 
 
 def test_client_requires_credentials():
@@ -743,7 +743,7 @@ def test_calls_list_emits_v063_start_time_filters(httpx_mock: HTTPXMock):
     assert "EndTime%3C=2026-05-22" in q
 
 
-def test_create_queue_allows_max_size_zero(httpx_mock: HTTPXMock):
+def test_create_queue_sends_max_size(httpx_mock: HTTPXMock):
     httpx_mock.add_response(
         method="POST",
         url=re.compile(r".*/Queues\.json$"),
@@ -752,7 +752,7 @@ def test_create_queue_allows_max_size_zero(httpx_mock: HTTPXMock):
             "account_sid": ACCOUNT_SID,
             "friendly_name": "support",
             "current_size": 0,
-            "max_size": 0,
+            "max_size": 1000,
             "average_wait_time": 0,
             "date_created": "Mon, 21 May 2026 00:00:00 +0000",
             "date_updated": "Mon, 21 May 2026 00:00:00 +0000",
@@ -760,11 +760,11 @@ def test_create_queue_allows_max_size_zero(httpx_mock: HTTPXMock):
         },
     )
     with Client(account_sid=ACCOUNT_SID, api_key=API_KEY) as c:
-        q = c.queues.create(CreateQueueRequest(FriendlyName="support", MaxSize=0))
-    assert q.max_size == 0
+        q = c.queues.create(CreateQueueRequest(FriendlyName="support", MaxSize=1000))
+    assert q.max_size == 1000
     sent = httpx_mock.get_request()
     assert sent is not None
-    assert b"MaxSize=0" in sent.content
+    assert b"MaxSize=1000" in sent.content
 
 
 # --- spec v0.6.6 deltas ---

@@ -309,6 +309,7 @@ class Transport(_Transport):
         self,
         path: str,
         *,
+        params: dict[str, Any] | None = None,
         base_url: str | None = None,
         accept: str = "*/*",
         auth: bool = True,
@@ -323,7 +324,8 @@ class Transport(_Transport):
         send_auth = auth
         redirected = False
         for _ in range(MAX_REDIRECTS + 1):
-            response = self._send("GET", url, auth=send_auth, accept=accept)
+            response = self._send("GET", url, params=params, auth=send_auth, accept=accept)
+            params = None
             next_url = _redirect_target(url, response)
             if next_url is None:
                 break
@@ -458,6 +460,7 @@ class AsyncTransport(_Transport):
         self,
         path: str,
         *,
+        params: dict[str, Any] | None = None,
         base_url: str | None = None,
         accept: str = "*/*",
         auth: bool = True,
@@ -467,7 +470,8 @@ class AsyncTransport(_Transport):
         send_auth = auth
         redirected = False
         for _ in range(MAX_REDIRECTS + 1):
-            response = await self._send("GET", url, auth=send_auth, accept=accept)
+            response = await self._send("GET", url, params=params, auth=send_auth, accept=accept)
+            params = None
             next_url = _redirect_target(url, response)
             if next_url is None:
                 break
@@ -548,8 +552,17 @@ class _ScopedTransport:
             headers=headers,
         )
 
-    def fetch_bytes(self, path: str, *, accept: str = "*/*", auth: bool = True) -> Any:
-        return self._inner.fetch_bytes(path, base_url=self._base_url, accept=accept, auth=auth)
+    def fetch_bytes(
+        self,
+        path: str,
+        *,
+        params: dict[str, Any] | None = None,
+        accept: str = "*/*",
+        auth: bool = True,
+    ) -> Any:
+        return self._inner.fetch_bytes(
+            path, params=params, base_url=self._base_url, accept=accept, auth=auth
+        )
 
 
 def _redirect_target(current: str, response: httpx.Response) -> str | None:

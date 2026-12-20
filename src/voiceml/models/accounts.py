@@ -56,6 +56,7 @@ class UpdateAccountRequest(_Request):
     aws_secret_access_key: str | None = Field(default=None, alias="AwsSecretAccessKey", repr=False)
     aws_kms_key_id: str | None = Field(default=None, alias="AwsKmsKeyId")
     allow_cidr: list[str] | None = Field(default=None, alias="AllowCidr")
+    retention_backup_enabled: bool | None = Field(default=None, alias="RetentionBackupEnabled")
 
     def to_form(self) -> dict[str, object]:
         form = super().to_form()
