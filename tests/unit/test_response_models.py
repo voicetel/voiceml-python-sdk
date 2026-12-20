@@ -8,7 +8,9 @@ from voiceml.models import (
     HealthStatus,
     IncomingPhoneNumber,
     MessagingService,
+    Notification,
     Participant,
+    PricingPhoneNumberCountry,
     Recording,
 )
 
@@ -78,6 +80,35 @@ def test_new_response_fields_are_typed() -> None:
     assert (app.message_status_callback, app.sms_status_callback) == ("https://m", "https://s")
     assert Recording.model_validate({"status": "completed", "track": "both"}).track == "both"
     assert MessagingService.model_validate({"advanced_opt_out": True}).advanced_opt_out is True
+    app = Application.model_validate({"public_application_connect_enabled": True})
+    assert app.public_application_connect_enabled is True
+    notice = Notification.model_validate(
+        {
+            "request_variables": "a=1",
+            "response_body": "body",
+            "response_headers": "Content-Type=text/xml",
+        }
+    )
+    assert notice.request_variables == "a=1"
+    assert notice.response_body == "body"
+    assert notice.response_headers == "Content-Type=text/xml"
+
+
+def test_pricing_phone_number_country_allows_an_all_null_payload() -> None:
+    country = PricingPhoneNumberCountry.model_validate(
+        {
+            "country": None,
+            "iso_country": None,
+            "phone_number_prices": None,
+            "price_unit": None,
+            "url": None,
+        }
+    )
+    assert country.country is None
+    assert country.iso_country is None
+    assert country.phone_number_prices is None
+    assert country.price_unit is None
+    assert country.url is None
 
 
 def test_health_lists_are_optional() -> None:

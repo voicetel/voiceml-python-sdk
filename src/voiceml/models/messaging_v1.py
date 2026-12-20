@@ -83,6 +83,7 @@ class CreateMessagingServiceRequest(_Request):
     use_inbound_webhook_on_number: bool | None = Field(
         default=None, alias="UseInboundWebhookOnNumber"
     )
+    advanced_opt_out: bool | None = Field(default=None, alias="AdvancedOptOut")
 
 
 class UpdateMessagingServiceRequest(_Request):
@@ -108,6 +109,7 @@ class UpdateMessagingServiceRequest(_Request):
     use_inbound_webhook_on_number: bool | None = Field(
         default=None, alias="UseInboundWebhookOnNumber"
     )
+    advanced_opt_out: bool | None = Field(default=None, alias="AdvancedOptOut")
 
 
 class MessagingServicePhoneNumber(_Base):

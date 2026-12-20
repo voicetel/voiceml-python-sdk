@@ -17,13 +17,17 @@ from voiceml.models import (
     CreateMessageRequest,
     CreateOutgoingCallerIdRequest,
     CreateParticipantRequest,
+    CreateQueueRequest,
     CreateTypedIncomingPhoneNumberRequest,
+    EndConferenceRequest,
     StartTranscriptionRequest,
     UpdateAccountRequest,
     UpdateApplicationRequest,
     UpdateConferenceRecordingRequest,
     UpdateConversationsV1ConversationRequest,
     UpdateIncomingPhoneNumberRequest,
+    UpdateParticipantRequest,
+    UpdateQueueRequest,
 )
 from voiceml.models._base import form_value
 
@@ -102,11 +106,19 @@ def test_enum_typed_request_fields_stay_constrained(build: Callable[[], object])
         build()
 
 
-def test_typed_number_creates_accept_only_their_three_fields() -> None:
-    with pytest.raises(ValidationError):
-        CreateTypedIncomingPhoneNumberRequest(
-            phone_number="+14155550100", voice_fallback_url="https://x"
-        )
+def test_typed_number_creates_accept_the_complete_routing_form() -> None:
+    form = CreateTypedIncomingPhoneNumberRequest(
+        phone_number="+14155550100",
+        voice_fallback_url="https://example.com/voice-fallback",
+        voice_caller_id_lookup=True,
+        sms_url="https://example.com/sms",
+    ).to_form()
+    assert form == {
+        "PhoneNumber": "+14155550100",
+        "VoiceFallbackUrl": "https://example.com/voice-fallback",
+        "VoiceCallerIdLookup": "true",
+        "SmsUrl": "https://example.com/sms",
+    }
     with pytest.raises(ValidationError):
         CreateIncomingPhoneNumberRequest(phone_number="+14155550100", friendly_name="x")
 
@@ -191,6 +203,72 @@ def test_participant_conference_status_callback_serialises() -> None:
         "ConferenceStatusCallback": "https://example.com/conf-status",
         "ConferenceStatusCallbackMethod": "GET",
         "ConferenceStatusCallbackEvent": "start end",
+    }
+
+
+def test_participant_amd_recording_and_announcement_fields_serialise() -> None:
+    create = CreateParticipantRequest(
+        from_="+14155550101",
+        to="+14155550100",
+        amd_status_callback="https://example.com/amd",
+        amd_status_callback_method="GET",
+        conference_recording_status_callback_event=["in-progress", "completed"],
+        machine_detection="DetectMessageEnd",
+        max_participants=25,
+        record=False,
+        recording_channels="dual",
+        recording_track="both",
+        wait_url="https://example.com/wait",
+        wait_method="POST",
+    ).to_form()
+    assert create["AmdStatusCallback"] == "https://example.com/amd"
+    assert create["AmdStatusCallbackMethod"] == "GET"
+    assert create["ConferenceRecordingStatusCallbackEvent"] == ["in-progress", "completed"]
+    assert create["MachineDetection"] == "DetectMessageEnd"
+    assert create["MaxParticipants"] == 25
+    assert create["Record"] == "false"
+    assert create["RecordingChannels"] == "dual"
+    assert create["RecordingTrack"] == "both"
+    assert create["WaitUrl"] == "https://example.com/wait"
+
+    conference = EndConferenceRequest(
+        announce_url="https://example.com/announce", announce_method="GET"
+    ).to_form()
+    assert conference == {
+        "AnnounceUrl": "https://example.com/announce",
+        "AnnounceMethod": "GET",
+    }
+    participant = UpdateParticipantRequest(
+        announce_url="https://example.com/participant",
+        announce_method="POST",
+        beep_on_exit=False,
+        end_conference_on_exit=True,
+        hold_url="https://example.com/hold",
+        hold_method="GET",
+    ).to_form()
+    assert participant == {
+        "AnnounceUrl": "https://example.com/participant",
+        "AnnounceMethod": "POST",
+        "BeepOnExit": "false",
+        "EndConferenceOnExit": "true",
+        "HoldUrl": "https://example.com/hold",
+        "HoldMethod": "GET",
+    }
+
+
+def test_queue_max_size_uses_canonical_bounds() -> None:
+    assert CreateQueueRequest(friendly_name="support", max_size=1).to_form()["MaxSize"] == 1
+    assert UpdateQueueRequest(max_size=5000).to_form()["MaxSize"] == 5000
+    for value in (0, 5001):
+        with pytest.raises(ValidationError):
+            CreateQueueRequest(friendly_name="support", max_size=value)
+        with pytest.raises(ValidationError):
+            UpdateQueueRequest(max_size=value)
+
+
+def test_retention_backup_enabled_serialises() -> None:
+    assert UpdateAccountRequest(retention_backup_enabled=True).to_form() == {
+        "RetentionBackupEnabled": "true"
     }
 
 

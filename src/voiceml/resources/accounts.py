@@ -35,6 +35,7 @@ def _update_form(
     aws_secret_access_key: str | None,
     aws_kms_key_id: str | None,
     allow_cidr: Sequence[str] | None,
+    retention_backup_enabled: bool | None,
 ) -> dict[str, object]:
     return UpdateAccountRequest(
         friendly_name=friendly_name,
@@ -57,6 +58,7 @@ def _update_form(
         aws_secret_access_key=aws_secret_access_key,
         aws_kms_key_id=aws_kms_key_id,
         allow_cidr=list(allow_cidr) if allow_cidr is not None else None,
+        retention_backup_enabled=retention_backup_enabled,
     ).to_form()
 
 
@@ -110,6 +112,7 @@ class AccountsResource(Resource):
         aws_secret_access_key: str | None = None,
         aws_kms_key_id: str | None = None,
         allow_cidr: Sequence[str] | None = None,
+        retention_backup_enabled: bool | None = None,
         idempotency_key: str | None = None,
     ) -> Account:
         """Update account settings; only the arguments you pass are sent.
@@ -143,6 +146,7 @@ class AccountsResource(Resource):
                     aws_secret_access_key=aws_secret_access_key,
                     aws_kms_key_id=aws_kms_key_id,
                     allow_cidr=allow_cidr,
+                    retention_backup_enabled=retention_backup_enabled,
                 ),
                 headers=idempotency_headers(idempotency_key),
             )
@@ -198,6 +202,7 @@ class AccountsAsyncResource(AsyncResource):
         aws_secret_access_key: str | None = None,
         aws_kms_key_id: str | None = None,
         allow_cidr: Sequence[str] | None = None,
+        retention_backup_enabled: bool | None = None,
         idempotency_key: str | None = None,
     ) -> Account:
         return Account.model_validate(
@@ -225,6 +230,7 @@ class AccountsAsyncResource(AsyncResource):
                     aws_secret_access_key=aws_secret_access_key,
                     aws_kms_key_id=aws_kms_key_id,
                     allow_cidr=allow_cidr,
+                    retention_backup_enabled=retention_backup_enabled,
                 ),
                 headers=idempotency_headers(idempotency_key),
             )

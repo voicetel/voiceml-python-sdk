@@ -3,6 +3,30 @@
 All notable changes to the VoiceML Python SDK are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.9.8] - 2026-12-20
+
+### Added
+
+- Synchronized the vendored public OpenAPI fixture with canonical 0.9.8
+  (`fb28d1cd363954d85cfb46583a750806ecd475acfcad58f484e4f41aba2e9e1f`,
+  346 operations).
+- Added the complete conference participant create/update fields, conference
+  announcements, full typed Incoming Phone Number routing forms, caller-ID lookup,
+  retention backups, recording channel selection, Messaging Service advanced opt-out,
+  and `Page` / `PageToken` throughout the v1 and v2 list surfaces.
+- Exposed typed response fields for application Connect, fetch-only notification
+  details, and all-null Pricing Phone Number Country payloads.
+
+### Changed
+
+- Queue `MaxSize` now follows the canonical 1–5000 request range; omitting it retains
+  the server default. Conference completion is optional when the update only supplies
+  announcement fields.
+- Raised the minimum `httpx` version to 0.28.1 and the development test floor to
+  `pytest` 9.0.3, `pytest-asyncio` 1.x, and `pytest-httpx` 0.36.2 so the minimum-
+  dependency CI lane stays compatible and free of the known pytest advisory.
+- Corrected the README contract count to 346 of 346 operations.
+
 ## [0.9.5] - 2026-10-21
 
 ### Added

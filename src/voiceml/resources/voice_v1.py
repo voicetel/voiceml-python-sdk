@@ -51,8 +51,10 @@ from ..models.calls import HttpMethod
 from ._base import path
 
 
-def _page_params(*, page_size: int | None) -> dict[str, object]:
-    return {"PageSize": page_size}
+def _page_params(
+    *, page: int | None, page_size: int | None, page_token: str | None
+) -> dict[str, object]:
+    return {"Page": page, "PageSize": page_size, "PageToken": page_token}
 
 
 def _country_list_params(
@@ -113,10 +115,18 @@ class VoiceV1IpRecordsResource:
             self._t.request("POST", path("v1", "IpRecords"), data=body)
         )
 
-    def list(self, *, page_size: int | None = None) -> VoiceV1IpRecordList:
+    def list(
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
+    ) -> VoiceV1IpRecordList:
         return VoiceV1IpRecordList.model_validate(
             self._t.request(
-                "GET", path("v1", "IpRecords"), params=_page_params(page_size=page_size)
+                "GET",
+                path("v1", "IpRecords"),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
             )
         )
 
@@ -147,12 +157,18 @@ class VoiceV1SourceIpMappingsResource:
             self._t.request("POST", path("v1", "SourceIpMappings"), data=body)
         )
 
-    def list(self, *, page_size: int | None = None) -> VoiceV1SourceIpMappingList:
+    def list(
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
+    ) -> VoiceV1SourceIpMappingList:
         return VoiceV1SourceIpMappingList.model_validate(
             self._t.request(
                 "GET",
                 path("v1", "SourceIpMappings"),
-                params=_page_params(page_size=page_size),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
             )
         )
 
@@ -244,10 +260,18 @@ class VoiceV1ByocTrunksResource:
             )
         )
 
-    def list(self, *, page_size: int | None = None) -> VoiceV1ByocTrunkList:
+    def list(
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
+    ) -> VoiceV1ByocTrunkList:
         return VoiceV1ByocTrunkList.model_validate(
             self._t.request(
-                "GET", path("v1", "ByocTrunks"), params=_page_params(page_size=page_size)
+                "GET",
+                path("v1", "ByocTrunks"),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
             )
         )
 
@@ -325,9 +349,19 @@ class _VoiceV1ConnectionPolicyTargetsResource:
             self._t.request("POST", self._root(), data=body)
         )
 
-    def list(self, *, page_size: int | None = None) -> VoiceV1ConnectionPolicyTargetList:
+    def list(
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
+    ) -> VoiceV1ConnectionPolicyTargetList:
         return VoiceV1ConnectionPolicyTargetList.model_validate(
-            self._t.request("GET", self._root(), params=_page_params(page_size=page_size))
+            self._t.request(
+                "GET",
+                self._root(),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
+            )
         )
 
     def fetch(self, sid: str) -> VoiceV1ConnectionPolicyTarget:
@@ -370,12 +404,18 @@ class VoiceV1ConnectionPoliciesResource:
             self._t.request("POST", path("v1", "ConnectionPolicies"), data=body)
         )
 
-    def list(self, *, page_size: int | None = None) -> VoiceV1ConnectionPolicyList:
+    def list(
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
+    ) -> VoiceV1ConnectionPolicyList:
         return VoiceV1ConnectionPolicyList.model_validate(
             self._t.request(
                 "GET",
                 path("v1", "ConnectionPolicies"),
-                params=_page_params(page_size=page_size),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
             )
         )
 
@@ -558,10 +598,18 @@ class VoiceV1IpRecordsAsyncResource:
             await self._t.request("POST", path("v1", "IpRecords"), data=body)
         )
 
-    async def list(self, *, page_size: int | None = None) -> VoiceV1IpRecordList:
+    async def list(
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
+    ) -> VoiceV1IpRecordList:
         return VoiceV1IpRecordList.model_validate(
             await self._t.request(
-                "GET", path("v1", "IpRecords"), params=_page_params(page_size=page_size)
+                "GET",
+                path("v1", "IpRecords"),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
             )
         )
 
@@ -592,12 +640,18 @@ class VoiceV1SourceIpMappingsAsyncResource:
             await self._t.request("POST", path("v1", "SourceIpMappings"), data=body)
         )
 
-    async def list(self, *, page_size: int | None = None) -> VoiceV1SourceIpMappingList:
+    async def list(
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
+    ) -> VoiceV1SourceIpMappingList:
         return VoiceV1SourceIpMappingList.model_validate(
             await self._t.request(
                 "GET",
                 path("v1", "SourceIpMappings"),
-                params=_page_params(page_size=page_size),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
             )
         )
 
@@ -653,10 +707,18 @@ class VoiceV1ByocTrunksAsyncResource:
             )
         )
 
-    async def list(self, *, page_size: int | None = None) -> VoiceV1ByocTrunkList:
+    async def list(
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
+    ) -> VoiceV1ByocTrunkList:
         return VoiceV1ByocTrunkList.model_validate(
             await self._t.request(
-                "GET", path("v1", "ByocTrunks"), params=_page_params(page_size=page_size)
+                "GET",
+                path("v1", "ByocTrunks"),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
             )
         )
 
@@ -732,9 +794,19 @@ class _VoiceV1ConnectionPolicyTargetsAsyncResource:
             await self._t.request("POST", self._root(), data=body)
         )
 
-    async def list(self, *, page_size: int | None = None) -> VoiceV1ConnectionPolicyTargetList:
+    async def list(
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
+    ) -> VoiceV1ConnectionPolicyTargetList:
         return VoiceV1ConnectionPolicyTargetList.model_validate(
-            await self._t.request("GET", self._root(), params=_page_params(page_size=page_size))
+            await self._t.request(
+                "GET",
+                self._root(),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
+            )
         )
 
     async def fetch(self, sid: str) -> VoiceV1ConnectionPolicyTarget:
@@ -777,12 +849,18 @@ class VoiceV1ConnectionPoliciesAsyncResource:
             await self._t.request("POST", path("v1", "ConnectionPolicies"), data=body)
         )
 
-    async def list(self, *, page_size: int | None = None) -> VoiceV1ConnectionPolicyList:
+    async def list(
+        self,
+        *,
+        page: int | None = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
+    ) -> VoiceV1ConnectionPolicyList:
         return VoiceV1ConnectionPolicyList.model_validate(
             await self._t.request(
                 "GET",
                 path("v1", "ConnectionPolicies"),
-                params=_page_params(page_size=page_size),
+                params=_page_params(page=page, page_size=page_size, page_token=page_token),
             )
         )
 

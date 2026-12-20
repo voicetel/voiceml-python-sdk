@@ -96,6 +96,7 @@ class MessagingV1ServicesResource:
         validity_period: int | None = None,
         usecase: str | None = None,
         use_inbound_webhook_on_number: bool | None = None,
+        advanced_opt_out: bool | None = None,
     ) -> MessagingService:
         body = CreateMessagingServiceRequest(
             friendly_name=friendly_name,
@@ -114,6 +115,7 @@ class MessagingV1ServicesResource:
             validity_period=validity_period,
             usecase=usecase,
             use_inbound_webhook_on_number=use_inbound_webhook_on_number,
+            advanced_opt_out=advanced_opt_out,
         ).to_form()
         return MessagingService.model_validate(
             self._t.request("POST", path("v1", "Services"), data=body)
@@ -147,6 +149,7 @@ class MessagingV1ServicesResource:
         validity_period: int | None = None,
         usecase: str | None = None,
         use_inbound_webhook_on_number: bool | None = None,
+        advanced_opt_out: bool | None = None,
     ) -> MessagingService:
         body = UpdateMessagingServiceRequest(
             friendly_name=friendly_name,
@@ -165,6 +168,7 @@ class MessagingV1ServicesResource:
             validity_period=validity_period,
             usecase=usecase,
             use_inbound_webhook_on_number=use_inbound_webhook_on_number,
+            advanced_opt_out=advanced_opt_out,
         ).to_form()
         return MessagingService.model_validate(
             self._t.request("POST", path("v1", "Services", sid), data=body)
@@ -255,6 +259,7 @@ class MessagingV1ServicesAsyncResource:
         validity_period: int | None = None,
         usecase: str | None = None,
         use_inbound_webhook_on_number: bool | None = None,
+        advanced_opt_out: bool | None = None,
     ) -> MessagingService:
         body = CreateMessagingServiceRequest(
             friendly_name=friendly_name,
@@ -273,6 +278,7 @@ class MessagingV1ServicesAsyncResource:
             validity_period=validity_period,
             usecase=usecase,
             use_inbound_webhook_on_number=use_inbound_webhook_on_number,
+            advanced_opt_out=advanced_opt_out,
         ).to_form()
         return MessagingService.model_validate(
             await self._t.request("POST", path("v1", "Services"), data=body)
@@ -310,6 +316,7 @@ class MessagingV1ServicesAsyncResource:
         validity_period: int | None = None,
         usecase: str | None = None,
         use_inbound_webhook_on_number: bool | None = None,
+        advanced_opt_out: bool | None = None,
     ) -> MessagingService:
         body = UpdateMessagingServiceRequest(
             friendly_name=friendly_name,
@@ -328,6 +335,7 @@ class MessagingV1ServicesAsyncResource:
             validity_period=validity_period,
             usecase=usecase,
             use_inbound_webhook_on_number=use_inbound_webhook_on_number,
+            advanced_opt_out=advanced_opt_out,
         ).to_form()
         return MessagingService.model_validate(
             await self._t.request("POST", path("v1", "Services", sid), data=body)

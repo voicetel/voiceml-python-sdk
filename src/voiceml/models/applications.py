@@ -26,6 +26,7 @@ class Application(_Base):
     voice_fallback_url: str | None = None
     voice_fallback_method: HttpMethod | str | None = None
     voice_caller_id_lookup: bool | None = None
+    public_application_connect_enabled: bool | None = None
     status_callback: str | None = None
     status_callback_method: HttpMethod | str | None = None
     message_status_callback: str | None = None

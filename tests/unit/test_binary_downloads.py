@@ -139,3 +139,35 @@ async def test_async_audio_redirect_drops_authorization() -> None:
         audio = await c.recordings.get_audio("RE1")
     assert audio.via_redirect is True
     assert "authorization" not in server.requests[1].headers
+
+
+def test_requested_channels_is_sent_only_on_the_initial_audio_request() -> None:
+    initial = API + AUDIO_PATH + "?RequestedChannels=2"
+    server = Server(
+        {
+            initial: httpx.Response(302, headers={"location": S3}),
+            S3: httpx.Response(200, content=b"WAVE", headers={"content-type": "audio/x-wav"}),
+        }
+    )
+    with server.client() as c:
+        c.recordings.get_audio("RE1", requested_channels=2)
+    assert str(server.requests[0].url) == initial
+    assert str(server.requests[1].url) == S3
+
+
+async def test_async_requested_channels_is_sent_only_on_the_initial_audio_request() -> None:
+    initial = API + AUDIO_PATH + "?RequestedChannels=2"
+    server = Server(
+        {
+            initial: httpx.Response(302, headers={"location": S3}),
+            S3: httpx.Response(200, content=b"WAVE", headers={"content-type": "audio/x-wav"}),
+        }
+    )
+    async with AsyncClient(
+        account_sid=ACCOUNT_SID,
+        api_key=API_KEY,
+        http_client=httpx.AsyncClient(transport=httpx.MockTransport(server)),
+    ) as c:
+        await c.recordings.get_audio("RE1", requested_channels=2)
+    assert str(server.requests[0].url) == initial
+    assert str(server.requests[1].url) == S3

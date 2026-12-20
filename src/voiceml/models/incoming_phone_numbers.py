@@ -116,20 +116,16 @@ class CreateIncomingPhoneNumberRequest(_Request):
     voice_application_sid: str | None = Field(
         default=None, alias="VoiceApplicationSid", pattern=APPLICATION_SID_PATTERN
     )
+    voice_caller_id_lookup: bool | None = Field(default=None, alias="VoiceCallerIdLookup")
     status_callback: str | None = Field(default=None, alias="StatusCallback")
     status_callback_method: HttpMethod | None = Field(default=None, alias="StatusCallbackMethod")
 
 
-class CreateTypedIncomingPhoneNumberRequest(_Request):
+class CreateTypedIncomingPhoneNumberRequest(CreateIncomingPhoneNumberRequest):
     """Body for ``POST /IncomingPhoneNumbers/{Local,Mobile,TollFree}``.
 
-    The number-class create aliases accept only ``PhoneNumber``, ``VoiceUrl`` and
-    ``VoiceMethod``; set the remaining routing fields with ``update`` afterwards.
+    Number-class creates expose the same routing fields as the general create.
     """
-
-    phone_number: str = Field(alias="PhoneNumber")
-    voice_url: str | None = Field(default=None, alias="VoiceUrl")
-    voice_method: HttpMethod | None = Field(default=None, alias="VoiceMethod")
 
 
 class UpdateIncomingPhoneNumberRequest(_Request):
@@ -152,5 +148,6 @@ class UpdateIncomingPhoneNumberRequest(_Request):
     voice_application_sid: str | None = Field(
         default=None, alias="VoiceApplicationSid", pattern=APPLICATION_SID_PATTERN
     )
+    voice_caller_id_lookup: bool | None = Field(default=None, alias="VoiceCallerIdLookup")
     status_callback: str | None = Field(default=None, alias="StatusCallback")
     status_callback_method: HttpMethod | None = Field(default=None, alias="StatusCallbackMethod")

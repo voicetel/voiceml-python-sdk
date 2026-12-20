@@ -29,6 +29,9 @@ class Notification(_Base):
     more_info: str | None = None
     request_method: str | None = None
     request_url: str | None = None
+    request_variables: str | None = None
+    response_body: str | None = None
+    response_headers: str | None = None
     uri: str | None = None
     date_created: str | None = None
     date_updated: str | None = None

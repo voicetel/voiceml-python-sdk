@@ -121,7 +121,9 @@ class RecordingsResource(Resource):
             )
         )
 
-    def get_audio(self, recording_sid: str) -> RecordingAudio:
+    def get_audio(
+        self, recording_sid: str, *, requested_channels: int | None = None
+    ) -> RecordingAudio:
         """Fetch the WAV audio for a recording.
 
         Three server delivery shapes are flattened into one result by following any 302
@@ -132,6 +134,7 @@ class RecordingsResource(Resource):
         """
         result = self._t.fetch_bytes(
             account_path(self._acct, "Recordings", recording_sid, suffix=".wav"),
+            params={"RequestedChannels": requested_channels},
             accept=AUDIO_ACCEPT,
         )
         return RecordingAudio(
@@ -260,9 +263,12 @@ class RecordingsAsyncResource(AsyncResource):
             )
         )
 
-    async def get_audio(self, recording_sid: str) -> RecordingAudio:
+    async def get_audio(
+        self, recording_sid: str, *, requested_channels: int | None = None
+    ) -> RecordingAudio:
         result = await self._t.fetch_bytes(
             account_path(self._acct, "Recordings", recording_sid, suffix=".wav"),
+            params={"RequestedChannels": requested_channels},
             accept=AUDIO_ACCEPT,
         )
         return RecordingAudio(
