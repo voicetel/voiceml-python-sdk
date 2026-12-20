@@ -8,7 +8,7 @@ the ``/v1/Services`` path shape, so the *host* is what disambiguates them on the
 
 Given the configured ``base_url`` this module derives the two product hosts by
 swapping the leftmost ``voiceml`` label — but only for recognised
-``*.voicetel.com`` hosts. For any other base URL (a self-hosted callBroadcast
+``*.voicetel.com`` hosts. For any other base URL (a self-hosted VoiceML
 instance, a test stub, a regional override) the product hosts fall back to the
 configured host, so a single-host deployment keeps working. A caller who needs
 Messaging Service against a custom host points ``messaging_base_url`` (or
