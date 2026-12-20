@@ -469,6 +469,24 @@ def test_shared_idempotency_header_rejects_empty_value() -> None:
     assert recorder.requests == []
 
 
+def test_subscription_idempotency_header_rejects_empty_value_in_both_surfaces() -> None:
+    recorder = H.Recorder()
+    client, aclient = H.make_clients(recorder)
+    calls: list[Callable[[], Any]] = [
+        lambda: client.calls.create_user_defined_message_subscription(
+            "CA1", callback="https://example.com/hook", idempotency_header=""
+        ),
+        lambda: aclient.calls.create_user_defined_message_subscription(
+            "CA1", callback="https://example.com/hook", idempotency_header=""
+        ),
+    ]
+    for call in calls:
+        recorder.requests.clear()
+        with pytest.raises(ValueError, match="Idempotency-Key must not be empty"):
+            H._drive(call, [], {})
+        assert recorder.requests == []
+
+
 def test_keys_required_empty_form_body_has_form_content_type() -> None:
     recorder = H.Recorder()
     client, _ = H.make_clients(recorder)

@@ -556,15 +556,12 @@ class CallsResource(Resource):
         body = CreateUserDefinedMessageSubscriptionRequest(
             callback=callback, method=method, idempotency_key=idempotency_key
         ).to_form()
-        headers = (
-            {"Idempotency-Key": idempotency_header} if idempotency_header is not None else None
-        )
         return UserDefinedMessageSubscription.model_validate(
             self._t.request(
                 "POST",
                 self._path("Calls", call_sid, "UserDefinedMessageSubscriptions"),
                 data=body,
-                headers=headers,
+                headers=idempotency_headers(idempotency_header),
             )
         )
 
@@ -1016,15 +1013,12 @@ class CallsAsyncResource(AsyncResource):
         body = CreateUserDefinedMessageSubscriptionRequest(
             callback=callback, method=method, idempotency_key=idempotency_key
         ).to_form()
-        headers = (
-            {"Idempotency-Key": idempotency_header} if idempotency_header is not None else None
-        )
         return UserDefinedMessageSubscription.model_validate(
             await self._t.request(
                 "POST",
                 self._path("Calls", call_sid, "UserDefinedMessageSubscriptions"),
                 data=body,
-                headers=headers,
+                headers=idempotency_headers(idempotency_header),
             )
         )
 
