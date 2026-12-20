@@ -20,6 +20,7 @@ from voiceml.models import (
     CreateQueueRequest,
     CreateTypedIncomingPhoneNumberRequest,
     EndConferenceRequest,
+    StartRecordingRequest,
     StartTranscriptionRequest,
     UpdateAccountRequest,
     UpdateApplicationRequest,
@@ -310,6 +311,15 @@ def test_message_schedule_fields_serialise() -> None:
     assert form["ScheduleType"] == "fixed"
     with pytest.raises(ValidationError):
         CreateMessageRequest(to="+14155550100", body="x", schedule_type="cron")
+
+
+def test_start_recording_request_serialises_trim() -> None:
+    # Trim is an open string (any spelling trims nothing server-side, like live Twilio).
+    form = StartRecordingRequest(recording_track="both", trim="do-not-trim").to_form()
+    assert form == {"RecordingTrack": "both", "Trim": "do-not-trim"}
+    assert StartRecordingRequest(trim="trim-silence").to_form() == {"Trim": "trim-silence"}
+    # An unconstrained spelling is accepted, matching the canonical open-string schema.
+    assert StartRecordingRequest(trim="anything").to_form() == {"Trim": "anything"}
 
 
 def test_start_transcription_request_serialises() -> None:

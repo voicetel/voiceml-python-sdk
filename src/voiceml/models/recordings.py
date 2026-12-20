@@ -64,6 +64,7 @@ class StartRecordingRequest(_Request):
     recording_track: Literal["inbound", "outbound", "both"] | None = Field(
         default=None, alias="RecordingTrack"
     )
+    trim: str | None = Field(default=None, alias="Trim")
     play_beep: bool | None = Field(default=None, alias="PlayBeep")
     recording_status_callback: str | None = Field(default=None, alias="RecordingStatusCallback")
     recording_status_callback_method: str | None = Field(

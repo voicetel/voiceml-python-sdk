@@ -3,6 +3,20 @@
 All notable changes to the VoiceML Python SDK are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.9.9] - 2026-12-20
+
+### Added
+
+- Synchronized the vendored public OpenAPI fixture with canonical 0.9.9
+  (`436308bed369364bf8deba787242193a29ca9fb3d9ad7893f2cc342f031d0194`,
+  346 operations).
+- `calls.start_recording` (`POST /2010-04-01/Accounts/{AccountSid}/Calls/{CallSid}/Recordings.json`)
+  now accepts `trim` (`Trim`), matching the canonical recording-create schema:
+  `trim-silence` trims leading and trailing silence from the finished recording,
+  while the REST default is `do-not-trim` (unlike the `<Record>` verb). The field
+  is an open string — any other value trims nothing, exactly as live Twilio
+  accepts every spelling.
+
 ## [0.9.8] - 2026-12-20
 
 ### Added
