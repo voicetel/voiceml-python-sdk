@@ -119,6 +119,8 @@ with Client(account_sid="AC…", api_key="…") as c:
 | `client.assistants_v1` | assistants (+ tools, knowledge, feedback, messages), tools, knowledge, sessions, policies | JSON bodies |
 | `client.diagnostics` | `health`, `openapi_json`, `openapi_yaml`, `openapi_yml` | no credentials needed — see [Diagnostics](#-diagnostics) |
 
+Classic operations with an optional `Idempotency-Key` header accept `idempotency_key=`. When the operation also has a form field named `IdempotencyKey` (Payments and user-defined messages/subscriptions), the header is `idempotency_header=` and the form field remains `idempotency_key=`.
+
 Methods that take a request body accept either a typed model from `voiceml.models` or keyword arguments:
 
 ```python

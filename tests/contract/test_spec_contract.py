@@ -77,6 +77,19 @@ def test_every_spec_parameter_is_sendable(which: Which) -> None:
     assert gaps == {}
 
 
+@pytest.mark.parametrize("which", ["sync", "async"])
+def test_every_spec_header_parameter_is_sendable(which: Which) -> None:
+    rep = report(which)
+    gaps: dict[str, list[str]] = {}
+    for op in H.build_ops():
+        if op.op_id not in rep.covered or not op.header_params:
+            continue
+        missing = set(op.header_params) - rep.sent_headers.get(op.op_id, set())
+        if missing:
+            gaps[op.op_id] = sorted(missing)
+    assert gaps == {}
+
+
 def test_sync_and_async_surfaces_match() -> None:
     sync_methods = set(report("sync").methods)
     async_methods = set(report("async").methods)

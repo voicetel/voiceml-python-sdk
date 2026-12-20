@@ -63,7 +63,7 @@ from ..models import (
     UpdateSipIpAddressRequest,
 )
 from ..models.calls import HttpMethod
-from ._base import AsyncResource, Resource
+from ._base import AsyncResource, Resource, idempotency_headers
 
 # ---------------------------------------------------------------------------
 # Shared param/body builders
@@ -193,11 +193,23 @@ class _SipDomainCredentialListMappingsResource(Resource):
             )
         )
 
-    def create(self, *, credential_list_sid: str) -> SipDomainMapping:
+    def create(
+        self,
+        *,
+        credential_list_sid: str,
+        idempotency_key: str | None = None,
+    ) -> SipDomainMapping:
         body = CreateSipCredentialListMappingRequest(
             credential_list_sid=credential_list_sid
         ).to_form()
-        return SipDomainMapping.model_validate(self._t.request("POST", self._root(), data=body))
+        return SipDomainMapping.model_validate(
+            self._t.request(
+                "POST",
+                self._root(),
+                data=body,
+                headers=idempotency_headers(idempotency_key),
+            )
+        )
 
     def fetch(self, mapping_sid: str) -> SipDomainMapping:
         return SipDomainMapping.model_validate(self._t.request("GET", self._root(mapping_sid)))
@@ -248,11 +260,23 @@ class _SipDomainIpAccessControlListMappingsResource(Resource):
             )
         )
 
-    def create(self, *, ip_access_control_list_sid: str) -> SipDomainMapping:
+    def create(
+        self,
+        *,
+        ip_access_control_list_sid: str,
+        idempotency_key: str | None = None,
+    ) -> SipDomainMapping:
         body = CreateSipIpAccessControlListMappingRequest(
             ip_access_control_list_sid=ip_access_control_list_sid
         ).to_form()
-        return SipDomainMapping.model_validate(self._t.request("POST", self._root(), data=body))
+        return SipDomainMapping.model_validate(
+            self._t.request(
+                "POST",
+                self._root(),
+                data=body,
+                headers=idempotency_headers(idempotency_key),
+            )
+        )
 
     def fetch(self, mapping_sid: str) -> SipDomainMapping:
         return SipDomainMapping.model_validate(self._t.request("GET", self._root(mapping_sid)))
@@ -372,6 +396,7 @@ class SipDomainsResource(Resource):
         emergency_caller_sid: str | None = None,
         transfer_caller_id: SipDomainTransferCallerId | None = None,
         transfer_mode: SipDomainTransferMode | None = None,
+        idempotency_key: str | None = None,
     ) -> SipDomain:
         return SipDomain.model_validate(
             self._t.request(
@@ -394,6 +419,7 @@ class SipDomainsResource(Resource):
                     transfer_caller_id=transfer_caller_id,
                     transfer_mode=transfer_mode,
                 ),
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
@@ -420,6 +446,7 @@ class SipDomainsResource(Resource):
         emergency_caller_sid: str | None = None,
         transfer_caller_id: SipDomainTransferCallerId | None = None,
         transfer_mode: SipDomainTransferMode | None = None,
+        idempotency_key: str | None = None,
     ) -> SipDomain:
         return SipDomain.model_validate(
             self._t.request(
@@ -441,6 +468,7 @@ class SipDomainsResource(Resource):
                     transfer_caller_id=transfer_caller_id,
                     transfer_mode=transfer_mode,
                 ),
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
@@ -494,17 +522,41 @@ class _SipCredentialsResource(Resource):
             )
         )
 
-    def create(self, *, username: str, password: str) -> SipCredential:
+    def create(
+        self,
+        *,
+        username: str,
+        password: str,
+        idempotency_key: str | None = None,
+    ) -> SipCredential:
         body = CreateSipCredentialRequest(username=username, password=password).to_form()
-        return SipCredential.model_validate(self._t.request("POST", self._root(), data=body))
+        return SipCredential.model_validate(
+            self._t.request(
+                "POST",
+                self._root(),
+                data=body,
+                headers=idempotency_headers(idempotency_key),
+            )
+        )
 
     def fetch(self, credential_sid: str) -> SipCredential:
         return SipCredential.model_validate(self._t.request("GET", self._root(credential_sid)))
 
-    def update(self, credential_sid: str, *, password: str) -> SipCredential:
+    def update(
+        self,
+        credential_sid: str,
+        *,
+        password: str,
+        idempotency_key: str | None = None,
+    ) -> SipCredential:
         body = UpdateSipCredentialRequest(password=password).to_form()
         return SipCredential.model_validate(
-            self._t.request("POST", self._root(credential_sid), data=body)
+            self._t.request(
+                "POST",
+                self._root(credential_sid),
+                data=body,
+                headers=idempotency_headers(idempotency_key),
+            )
         )
 
     def delete(self, credential_sid: str) -> None:
@@ -533,10 +585,20 @@ class SipCredentialListsResource(Resource):
             )
         )
 
-    def create(self, *, friendly_name: str) -> SipCredentialList:
+    def create(
+        self,
+        *,
+        friendly_name: str,
+        idempotency_key: str | None = None,
+    ) -> SipCredentialList:
         body = CreateSipCredentialListRequest(friendly_name=friendly_name).to_form()
         return SipCredentialList.model_validate(
-            self._t.request("POST", self._path("SIP", "CredentialLists"), data=body)
+            self._t.request(
+                "POST",
+                self._path("SIP", "CredentialLists"),
+                data=body,
+                headers=idempotency_headers(idempotency_key),
+            )
         )
 
     def fetch(self, credential_list_sid: str) -> SipCredentialList:
@@ -545,7 +607,11 @@ class SipCredentialListsResource(Resource):
         )
 
     def update(
-        self, credential_list_sid: str, *, friendly_name: str | None = None
+        self,
+        credential_list_sid: str,
+        *,
+        friendly_name: str | None = None,
+        idempotency_key: str | None = None,
     ) -> SipCredentialList:
         body = UpdateSipCredentialListRequest(friendly_name=friendly_name).to_form()
         return SipCredentialList.model_validate(
@@ -553,6 +619,7 @@ class SipCredentialListsResource(Resource):
                 "POST",
                 self._path("SIP", "CredentialLists", credential_list_sid),
                 data=body,
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
@@ -598,13 +665,21 @@ class _SipIpAddressesResource(Resource):
         friendly_name: str,
         ip_address: str,
         cidr_prefix_length: int | None = None,
+        idempotency_key: str | None = None,
     ) -> SipIpAddress:
         body = CreateSipIpAddressRequest(
             friendly_name=friendly_name,
             ip_address=ip_address,
             cidr_prefix_length=cidr_prefix_length,
         ).to_form()
-        return SipIpAddress.model_validate(self._t.request("POST", self._root(), data=body))
+        return SipIpAddress.model_validate(
+            self._t.request(
+                "POST",
+                self._root(),
+                data=body,
+                headers=idempotency_headers(idempotency_key),
+            )
+        )
 
     def fetch(self, ip_address_sid: str) -> SipIpAddress:
         return SipIpAddress.model_validate(self._t.request("GET", self._root(ip_address_sid)))
@@ -616,6 +691,7 @@ class _SipIpAddressesResource(Resource):
         friendly_name: str | None = None,
         ip_address: str | None = None,
         cidr_prefix_length: int | None = None,
+        idempotency_key: str | None = None,
     ) -> SipIpAddress:
         body = UpdateSipIpAddressRequest(
             friendly_name=friendly_name,
@@ -623,7 +699,12 @@ class _SipIpAddressesResource(Resource):
             cidr_prefix_length=cidr_prefix_length,
         ).to_form()
         return SipIpAddress.model_validate(
-            self._t.request("POST", self._root(ip_address_sid), data=body)
+            self._t.request(
+                "POST",
+                self._root(ip_address_sid),
+                data=body,
+                headers=idempotency_headers(idempotency_key),
+            )
         )
 
     def delete(self, ip_address_sid: str) -> None:
@@ -652,10 +733,20 @@ class SipIpAccessControlListsResource(Resource):
             )
         )
 
-    def create(self, *, friendly_name: str) -> SipIpAccessControlList:
+    def create(
+        self,
+        *,
+        friendly_name: str,
+        idempotency_key: str | None = None,
+    ) -> SipIpAccessControlList:
         body = CreateSipIpAccessControlListRequest(friendly_name=friendly_name).to_form()
         return SipIpAccessControlList.model_validate(
-            self._t.request("POST", self._path("SIP", "IpAccessControlLists"), data=body)
+            self._t.request(
+                "POST",
+                self._path("SIP", "IpAccessControlLists"),
+                data=body,
+                headers=idempotency_headers(idempotency_key),
+            )
         )
 
     def fetch(self, ipacl_sid: str) -> SipIpAccessControlList:
@@ -663,13 +754,20 @@ class SipIpAccessControlListsResource(Resource):
             self._t.request("GET", self._path("SIP", "IpAccessControlLists", ipacl_sid))
         )
 
-    def update(self, ipacl_sid: str, *, friendly_name: str | None = None) -> SipIpAccessControlList:
+    def update(
+        self,
+        ipacl_sid: str,
+        *,
+        friendly_name: str | None = None,
+        idempotency_key: str | None = None,
+    ) -> SipIpAccessControlList:
         body = UpdateSipIpAccessControlListRequest(friendly_name=friendly_name).to_form()
         return SipIpAccessControlList.model_validate(
             self._t.request(
                 "POST",
                 self._path("SIP", "IpAccessControlLists", ipacl_sid),
                 data=body,
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
@@ -759,12 +857,22 @@ class _AsyncSipDomainCredentialListMappingsResource(AsyncResource):
             )
         )
 
-    async def create(self, *, credential_list_sid: str) -> SipDomainMapping:
+    async def create(
+        self,
+        *,
+        credential_list_sid: str,
+        idempotency_key: str | None = None,
+    ) -> SipDomainMapping:
         body = CreateSipCredentialListMappingRequest(
             credential_list_sid=credential_list_sid
         ).to_form()
         return SipDomainMapping.model_validate(
-            await self._t.request("POST", self._root(), data=body)
+            await self._t.request(
+                "POST",
+                self._root(),
+                data=body,
+                headers=idempotency_headers(idempotency_key),
+            )
         )
 
     async def fetch(self, mapping_sid: str) -> SipDomainMapping:
@@ -816,12 +924,22 @@ class _AsyncSipDomainIpAccessControlListMappingsResource(AsyncResource):
             )
         )
 
-    async def create(self, *, ip_access_control_list_sid: str) -> SipDomainMapping:
+    async def create(
+        self,
+        *,
+        ip_access_control_list_sid: str,
+        idempotency_key: str | None = None,
+    ) -> SipDomainMapping:
         body = CreateSipIpAccessControlListMappingRequest(
             ip_access_control_list_sid=ip_access_control_list_sid
         ).to_form()
         return SipDomainMapping.model_validate(
-            await self._t.request("POST", self._root(), data=body)
+            await self._t.request(
+                "POST",
+                self._root(),
+                data=body,
+                headers=idempotency_headers(idempotency_key),
+            )
         )
 
     async def fetch(self, mapping_sid: str) -> SipDomainMapping:
@@ -938,6 +1056,7 @@ class SipDomainsAsyncResource(AsyncResource):
         emergency_caller_sid: str | None = None,
         transfer_caller_id: SipDomainTransferCallerId | None = None,
         transfer_mode: SipDomainTransferMode | None = None,
+        idempotency_key: str | None = None,
     ) -> SipDomain:
         return SipDomain.model_validate(
             await self._t.request(
@@ -960,6 +1079,7 @@ class SipDomainsAsyncResource(AsyncResource):
                     transfer_caller_id=transfer_caller_id,
                     transfer_mode=transfer_mode,
                 ),
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
@@ -1001,6 +1121,7 @@ class SipDomainsAsyncResource(AsyncResource):
         emergency_caller_sid: str | None = None,
         transfer_caller_id: SipDomainTransferCallerId | None = None,
         transfer_mode: SipDomainTransferMode | None = None,
+        idempotency_key: str | None = None,
     ) -> SipDomain:
         return SipDomain.model_validate(
             await self._t.request(
@@ -1022,6 +1143,7 @@ class SipDomainsAsyncResource(AsyncResource):
                     transfer_caller_id=transfer_caller_id,
                     transfer_mode=transfer_mode,
                 ),
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
@@ -1064,19 +1186,43 @@ class _AsyncSipCredentialsResource(AsyncResource):
             )
         )
 
-    async def create(self, *, username: str, password: str) -> SipCredential:
+    async def create(
+        self,
+        *,
+        username: str,
+        password: str,
+        idempotency_key: str | None = None,
+    ) -> SipCredential:
         body = CreateSipCredentialRequest(username=username, password=password).to_form()
-        return SipCredential.model_validate(await self._t.request("POST", self._root(), data=body))
+        return SipCredential.model_validate(
+            await self._t.request(
+                "POST",
+                self._root(),
+                data=body,
+                headers=idempotency_headers(idempotency_key),
+            )
+        )
 
     async def fetch(self, credential_sid: str) -> SipCredential:
         return SipCredential.model_validate(
             await self._t.request("GET", self._root(credential_sid))
         )
 
-    async def update(self, credential_sid: str, *, password: str) -> SipCredential:
+    async def update(
+        self,
+        credential_sid: str,
+        *,
+        password: str,
+        idempotency_key: str | None = None,
+    ) -> SipCredential:
         body = UpdateSipCredentialRequest(password=password).to_form()
         return SipCredential.model_validate(
-            await self._t.request("POST", self._root(credential_sid), data=body)
+            await self._t.request(
+                "POST",
+                self._root(credential_sid),
+                data=body,
+                headers=idempotency_headers(idempotency_key),
+            )
         )
 
     async def delete(self, credential_sid: str) -> None:
@@ -1103,10 +1249,20 @@ class SipCredentialListsAsyncResource(AsyncResource):
             )
         )
 
-    async def create(self, *, friendly_name: str) -> SipCredentialList:
+    async def create(
+        self,
+        *,
+        friendly_name: str,
+        idempotency_key: str | None = None,
+    ) -> SipCredentialList:
         body = CreateSipCredentialListRequest(friendly_name=friendly_name).to_form()
         return SipCredentialList.model_validate(
-            await self._t.request("POST", self._path("SIP", "CredentialLists"), data=body)
+            await self._t.request(
+                "POST",
+                self._path("SIP", "CredentialLists"),
+                data=body,
+                headers=idempotency_headers(idempotency_key),
+            )
         )
 
     async def fetch(self, credential_list_sid: str) -> SipCredentialList:
@@ -1115,7 +1271,11 @@ class SipCredentialListsAsyncResource(AsyncResource):
         )
 
     async def update(
-        self, credential_list_sid: str, *, friendly_name: str | None = None
+        self,
+        credential_list_sid: str,
+        *,
+        friendly_name: str | None = None,
+        idempotency_key: str | None = None,
     ) -> SipCredentialList:
         body = UpdateSipCredentialListRequest(friendly_name=friendly_name).to_form()
         return SipCredentialList.model_validate(
@@ -1123,6 +1283,7 @@ class SipCredentialListsAsyncResource(AsyncResource):
                 "POST",
                 self._path("SIP", "CredentialLists", credential_list_sid),
                 data=body,
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
@@ -1166,13 +1327,21 @@ class _AsyncSipIpAddressesResource(AsyncResource):
         friendly_name: str,
         ip_address: str,
         cidr_prefix_length: int | None = None,
+        idempotency_key: str | None = None,
     ) -> SipIpAddress:
         body = CreateSipIpAddressRequest(
             friendly_name=friendly_name,
             ip_address=ip_address,
             cidr_prefix_length=cidr_prefix_length,
         ).to_form()
-        return SipIpAddress.model_validate(await self._t.request("POST", self._root(), data=body))
+        return SipIpAddress.model_validate(
+            await self._t.request(
+                "POST",
+                self._root(),
+                data=body,
+                headers=idempotency_headers(idempotency_key),
+            )
+        )
 
     async def fetch(self, ip_address_sid: str) -> SipIpAddress:
         return SipIpAddress.model_validate(await self._t.request("GET", self._root(ip_address_sid)))
@@ -1184,6 +1353,7 @@ class _AsyncSipIpAddressesResource(AsyncResource):
         friendly_name: str | None = None,
         ip_address: str | None = None,
         cidr_prefix_length: int | None = None,
+        idempotency_key: str | None = None,
     ) -> SipIpAddress:
         body = UpdateSipIpAddressRequest(
             friendly_name=friendly_name,
@@ -1191,7 +1361,12 @@ class _AsyncSipIpAddressesResource(AsyncResource):
             cidr_prefix_length=cidr_prefix_length,
         ).to_form()
         return SipIpAddress.model_validate(
-            await self._t.request("POST", self._root(ip_address_sid), data=body)
+            await self._t.request(
+                "POST",
+                self._root(ip_address_sid),
+                data=body,
+                headers=idempotency_headers(idempotency_key),
+            )
         )
 
     async def delete(self, ip_address_sid: str) -> None:
@@ -1218,10 +1393,20 @@ class SipIpAccessControlListsAsyncResource(AsyncResource):
             )
         )
 
-    async def create(self, *, friendly_name: str) -> SipIpAccessControlList:
+    async def create(
+        self,
+        *,
+        friendly_name: str,
+        idempotency_key: str | None = None,
+    ) -> SipIpAccessControlList:
         body = CreateSipIpAccessControlListRequest(friendly_name=friendly_name).to_form()
         return SipIpAccessControlList.model_validate(
-            await self._t.request("POST", self._path("SIP", "IpAccessControlLists"), data=body)
+            await self._t.request(
+                "POST",
+                self._path("SIP", "IpAccessControlLists"),
+                data=body,
+                headers=idempotency_headers(idempotency_key),
+            )
         )
 
     async def fetch(self, ipacl_sid: str) -> SipIpAccessControlList:
@@ -1230,7 +1415,11 @@ class SipIpAccessControlListsAsyncResource(AsyncResource):
         )
 
     async def update(
-        self, ipacl_sid: str, *, friendly_name: str | None = None
+        self,
+        ipacl_sid: str,
+        *,
+        friendly_name: str | None = None,
+        idempotency_key: str | None = None,
     ) -> SipIpAccessControlList:
         body = UpdateSipIpAccessControlListRequest(friendly_name=friendly_name).to_form()
         return SipIpAccessControlList.model_validate(
@@ -1238,6 +1427,7 @@ class SipIpAccessControlListsAsyncResource(AsyncResource):
                 "POST",
                 self._path("SIP", "IpAccessControlLists", ipacl_sid),
                 data=body,
+                headers=idempotency_headers(idempotency_key),
             )
         )
 

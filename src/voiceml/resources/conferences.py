@@ -19,7 +19,7 @@ from ..models import (
     UpdateParticipantRequest,
     UpdateRecordingRequest,
 )
-from ._base import AsyncResource, Resource
+from ._base import AsyncResource, Resource, idempotency_headers
 
 
 def _conference_list_params(
@@ -151,22 +151,38 @@ class ConferencesResource(Resource):
             self._t.request("GET", self._path("Conferences", conference_sid))
         )
 
-    def end(self, conference_sid: str, body: EndConferenceRequest | None = None) -> Conference:
+    def end(
+        self,
+        conference_sid: str,
+        body: EndConferenceRequest | None = None,
+        *,
+        idempotency_key: str | None = None,
+    ) -> Conference:
         payload = (body or EndConferenceRequest(status="completed")).to_form()
         return Conference.model_validate(
-            self._t.request("POST", self._path("Conferences", conference_sid), data=payload)
+            self._t.request(
+                "POST",
+                self._path("Conferences", conference_sid),
+                data=payload,
+                headers=idempotency_headers(idempotency_key),
+            )
         )
 
     # --- Participants ---
 
     def create_participant(
-        self, conference_sid: str, body: CreateParticipantRequest
+        self,
+        conference_sid: str,
+        body: CreateParticipantRequest,
+        *,
+        idempotency_key: str | None = None,
     ) -> Participant:
         return Participant.model_validate(
             self._t.request(
                 "POST",
                 self._path("Conferences", conference_sid, "Participants"),
                 data=body.to_form(),
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
@@ -204,13 +220,19 @@ class ConferencesResource(Resource):
         )
 
     def update_participant(
-        self, conference_sid: str, call_sid: str, body: UpdateParticipantRequest
+        self,
+        conference_sid: str,
+        call_sid: str,
+        body: UpdateParticipantRequest,
+        *,
+        idempotency_key: str | None = None,
     ) -> Participant:
         return Participant.model_validate(
             self._t.request(
                 "POST",
                 self._path("Conferences", conference_sid, "Participants", call_sid),
                 data=body.to_form(),
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
@@ -246,7 +268,11 @@ class ConferencesResource(Resource):
         )
 
     def start_recording(
-        self, conference_sid: str, body: StartConferenceRecordingRequest | None = None
+        self,
+        conference_sid: str,
+        body: StartConferenceRecordingRequest | None = None,
+        *,
+        idempotency_key: str | None = None,
     ) -> Recording:
         """Start recording a live conference."""
         return Recording.model_validate(
@@ -254,6 +280,7 @@ class ConferencesResource(Resource):
                 "POST",
                 self._path("Conferences", conference_sid, "Recordings"),
                 data=body.to_form() if body else None,
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
@@ -270,6 +297,8 @@ class ConferencesResource(Resource):
         conference_sid: str,
         recording_sid: str,
         body: UpdateConferenceRecordingRequest | UpdateRecordingRequest,
+        *,
+        idempotency_key: str | None = None,
     ) -> Recording:
         """Stop / pause / resume a conference recording (``Status`` + ``PauseBehavior``)."""
         form = UpdateConferenceRecordingRequest(
@@ -280,6 +309,7 @@ class ConferencesResource(Resource):
                 "POST",
                 self._path("Conferences", conference_sid, "Recordings", recording_sid),
                 data=form,
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
@@ -364,21 +394,35 @@ class ConferencesAsyncResource(AsyncResource):
         )
 
     async def end(
-        self, conference_sid: str, body: EndConferenceRequest | None = None
+        self,
+        conference_sid: str,
+        body: EndConferenceRequest | None = None,
+        *,
+        idempotency_key: str | None = None,
     ) -> Conference:
         payload = (body or EndConferenceRequest(status="completed")).to_form()
         return Conference.model_validate(
-            await self._t.request("POST", self._path("Conferences", conference_sid), data=payload)
+            await self._t.request(
+                "POST",
+                self._path("Conferences", conference_sid),
+                data=payload,
+                headers=idempotency_headers(idempotency_key),
+            )
         )
 
     async def create_participant(
-        self, conference_sid: str, body: CreateParticipantRequest
+        self,
+        conference_sid: str,
+        body: CreateParticipantRequest,
+        *,
+        idempotency_key: str | None = None,
     ) -> Participant:
         return Participant.model_validate(
             await self._t.request(
                 "POST",
                 self._path("Conferences", conference_sid, "Participants"),
                 data=body.to_form(),
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
@@ -416,13 +460,19 @@ class ConferencesAsyncResource(AsyncResource):
         )
 
     async def update_participant(
-        self, conference_sid: str, call_sid: str, body: UpdateParticipantRequest
+        self,
+        conference_sid: str,
+        call_sid: str,
+        body: UpdateParticipantRequest,
+        *,
+        idempotency_key: str | None = None,
     ) -> Participant:
         return Participant.model_validate(
             await self._t.request(
                 "POST",
                 self._path("Conferences", conference_sid, "Participants", call_sid),
                 data=body.to_form(),
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
@@ -456,7 +506,11 @@ class ConferencesAsyncResource(AsyncResource):
         )
 
     async def start_recording(
-        self, conference_sid: str, body: StartConferenceRecordingRequest | None = None
+        self,
+        conference_sid: str,
+        body: StartConferenceRecordingRequest | None = None,
+        *,
+        idempotency_key: str | None = None,
     ) -> Recording:
         """Start recording a live conference."""
         return Recording.model_validate(
@@ -464,6 +518,7 @@ class ConferencesAsyncResource(AsyncResource):
                 "POST",
                 self._path("Conferences", conference_sid, "Recordings"),
                 data=body.to_form() if body else None,
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
@@ -480,6 +535,8 @@ class ConferencesAsyncResource(AsyncResource):
         conference_sid: str,
         recording_sid: str,
         body: UpdateConferenceRecordingRequest | UpdateRecordingRequest,
+        *,
+        idempotency_key: str | None = None,
     ) -> Recording:
         """Stop / pause / resume a conference recording (``Status`` + ``PauseBehavior``)."""
         form = UpdateConferenceRecordingRequest(
@@ -490,6 +547,7 @@ class ConferencesAsyncResource(AsyncResource):
                 "POST",
                 self._path("Conferences", conference_sid, "Recordings", recording_sid),
                 data=form,
+                headers=idempotency_headers(idempotency_key),
             )
         )
 

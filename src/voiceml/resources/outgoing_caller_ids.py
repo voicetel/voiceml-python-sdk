@@ -12,7 +12,7 @@ from ..models import (
     ValidationRequest,
 )
 from ..models.outgoing_caller_ids import HttpMethod
-from ._base import AsyncResource, Resource
+from ._base import AsyncResource, Resource, idempotency_headers
 
 
 def _list_params(
@@ -79,6 +79,7 @@ class OutgoingCallerIdsResource(Resource):
         extension: str | None = None,
         status_callback: str | None = None,
         status_callback_method: HttpMethod | None = None,
+        idempotency_key: str | None = None,
     ) -> ValidationRequest:
         """Start verifying ``phone_number``; returns the validation code to enter."""
         form = CreateOutgoingCallerIdRequest(
@@ -90,7 +91,12 @@ class OutgoingCallerIdsResource(Resource):
             status_callback_method=status_callback_method,
         ).to_form()
         return ValidationRequest.model_validate(
-            self._t.request("POST", self._path("OutgoingCallerIds"), data=form)
+            self._t.request(
+                "POST",
+                self._path("OutgoingCallerIds"),
+                data=form,
+                headers=idempotency_headers(idempotency_key),
+            )
         )
 
     def get(self, sid: str) -> OutgoingCallerId:
@@ -98,10 +104,21 @@ class OutgoingCallerIdsResource(Resource):
             self._t.request("GET", self._path("OutgoingCallerIds", sid))
         )
 
-    def update(self, sid: str, *, friendly_name: str | None = None) -> OutgoingCallerId:
+    def update(
+        self,
+        sid: str,
+        *,
+        friendly_name: str | None = None,
+        idempotency_key: str | None = None,
+    ) -> OutgoingCallerId:
         form = UpdateOutgoingCallerIdRequest(friendly_name=friendly_name).to_form()
         return OutgoingCallerId.model_validate(
-            self._t.request("POST", self._path("OutgoingCallerIds", sid), data=form)
+            self._t.request(
+                "POST",
+                self._path("OutgoingCallerIds", sid),
+                data=form,
+                headers=idempotency_headers(idempotency_key),
+            )
         )
 
     def delete(self, sid: str) -> None:
@@ -157,6 +174,7 @@ class OutgoingCallerIdsAsyncResource(AsyncResource):
         extension: str | None = None,
         status_callback: str | None = None,
         status_callback_method: HttpMethod | None = None,
+        idempotency_key: str | None = None,
     ) -> ValidationRequest:
         form = CreateOutgoingCallerIdRequest(
             phone_number=phone_number,
@@ -167,7 +185,12 @@ class OutgoingCallerIdsAsyncResource(AsyncResource):
             status_callback_method=status_callback_method,
         ).to_form()
         return ValidationRequest.model_validate(
-            await self._t.request("POST", self._path("OutgoingCallerIds"), data=form)
+            await self._t.request(
+                "POST",
+                self._path("OutgoingCallerIds"),
+                data=form,
+                headers=idempotency_headers(idempotency_key),
+            )
         )
 
     async def get(self, sid: str) -> OutgoingCallerId:
@@ -175,10 +198,21 @@ class OutgoingCallerIdsAsyncResource(AsyncResource):
             await self._t.request("GET", self._path("OutgoingCallerIds", sid))
         )
 
-    async def update(self, sid: str, *, friendly_name: str | None = None) -> OutgoingCallerId:
+    async def update(
+        self,
+        sid: str,
+        *,
+        friendly_name: str | None = None,
+        idempotency_key: str | None = None,
+    ) -> OutgoingCallerId:
         form = UpdateOutgoingCallerIdRequest(friendly_name=friendly_name).to_form()
         return OutgoingCallerId.model_validate(
-            await self._t.request("POST", self._path("OutgoingCallerIds", sid), data=form)
+            await self._t.request(
+                "POST",
+                self._path("OutgoingCallerIds", sid),
+                data=form,
+                headers=idempotency_headers(idempotency_key),
+            )
         )
 
     async def delete(self, sid: str) -> None:
