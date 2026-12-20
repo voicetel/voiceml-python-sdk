@@ -43,6 +43,11 @@ from ..models import (
     SipDomain,
     SipDomainList,
     SipDomainMapping,
+    SipDomainRecording,
+    SipDomainRecordingMode,
+    SipDomainRecordingTrim,
+    SipDomainTransferCallerId,
+    SipDomainTransferMode,
     SipIpAccessControlList,
     SipIpAccessControlListList,
     SipIpAccessControlListMappingList,
@@ -52,6 +57,7 @@ from ..models import (
     SipRegistrationList,
     UpdateSipCredentialListRequest,
     UpdateSipCredentialRequest,
+    UpdateSipDomainRecordingRequest,
     UpdateSipDomainRequest,
     UpdateSipIpAccessControlListRequest,
     UpdateSipIpAddressRequest,
@@ -84,6 +90,8 @@ def _create_domain_form(
     emergency_calling_enabled: bool | None = None,
     byoc_trunk_sid: str | None = None,
     emergency_caller_sid: str | None = None,
+    transfer_caller_id: SipDomainTransferCallerId | None = None,
+    transfer_mode: SipDomainTransferMode | None = None,
 ) -> dict[str, object]:
     return CreateSipDomainRequest(
         domain_name=domain_name,
@@ -99,6 +107,8 @@ def _create_domain_form(
         emergency_calling_enabled=emergency_calling_enabled,
         byoc_trunk_sid=byoc_trunk_sid,
         emergency_caller_sid=emergency_caller_sid,
+        transfer_caller_id=transfer_caller_id,
+        transfer_mode=transfer_mode,
     ).to_form()
 
 
@@ -115,6 +125,8 @@ def _update_domain_form(
     emergency_calling_enabled: bool | None = None,
     byoc_trunk_sid: str | None = None,
     emergency_caller_sid: str | None = None,
+    transfer_caller_id: SipDomainTransferCallerId | None = None,
+    transfer_mode: SipDomainTransferMode | None = None,
 ) -> dict[str, object]:
     return UpdateSipDomainRequest(
         friendly_name=friendly_name,
@@ -129,6 +141,8 @@ def _update_domain_form(
         emergency_calling_enabled=emergency_calling_enabled,
         byoc_trunk_sid=byoc_trunk_sid,
         emergency_caller_sid=emergency_caller_sid,
+        transfer_caller_id=transfer_caller_id,
+        transfer_mode=transfer_mode,
     ).to_form()
 
 
@@ -288,12 +302,38 @@ class _SipDomainAuthResource:
         self.registrations = _SipDomainAuthRegistrationsResource(transport)
 
 
+class _SipDomainRecordingResource(Resource):
+    """Recording policy for one SIP Domain."""
+
+    def __init__(self, transport: Transport | _ScopedTransport, domain_sid: str) -> None:
+        super().__init__(transport)
+        self._domain_sid = domain_sid
+
+    def _root(self) -> str:
+        return self._path("SIP", "Domains", self._domain_sid, "Recording")
+
+    def fetch(self) -> SipDomainRecording:
+        return SipDomainRecording.model_validate(self._t.request("GET", self._root()))
+
+    def update(
+        self,
+        *,
+        mode: SipDomainRecordingMode | None = None,
+        trim: SipDomainRecordingTrim | None = None,
+    ) -> SipDomainRecording:
+        body = UpdateSipDomainRecordingRequest(mode=mode, trim=trim).to_form()
+        return SipDomainRecording.model_validate(self._t.request("POST", self._root(), data=body))
+
+
 class SipDomainsResource(Resource):
     """Operations on ``/SIP/Domains``."""
 
     def __init__(self, transport: Transport | _ScopedTransport) -> None:
         super().__init__(transport)
         self.auth = _SipDomainAuthResource(transport)
+
+    def recording(self, domain_sid: str) -> _SipDomainRecordingResource:
+        return _SipDomainRecordingResource(self._t, domain_sid)
 
     def list(
         self,
@@ -330,6 +370,8 @@ class SipDomainsResource(Resource):
         emergency_calling_enabled: bool | None = None,
         byoc_trunk_sid: str | None = None,
         emergency_caller_sid: str | None = None,
+        transfer_caller_id: SipDomainTransferCallerId | None = None,
+        transfer_mode: SipDomainTransferMode | None = None,
     ) -> SipDomain:
         return SipDomain.model_validate(
             self._t.request(
@@ -349,6 +391,8 @@ class SipDomainsResource(Resource):
                     emergency_calling_enabled=emergency_calling_enabled,
                     byoc_trunk_sid=byoc_trunk_sid,
                     emergency_caller_sid=emergency_caller_sid,
+                    transfer_caller_id=transfer_caller_id,
+                    transfer_mode=transfer_mode,
                 ),
             )
         )
@@ -374,6 +418,8 @@ class SipDomainsResource(Resource):
         emergency_calling_enabled: bool | None = None,
         byoc_trunk_sid: str | None = None,
         emergency_caller_sid: str | None = None,
+        transfer_caller_id: SipDomainTransferCallerId | None = None,
+        transfer_mode: SipDomainTransferMode | None = None,
     ) -> SipDomain:
         return SipDomain.model_validate(
             self._t.request(
@@ -392,6 +438,8 @@ class SipDomainsResource(Resource):
                     emergency_calling_enabled=emergency_calling_enabled,
                     byoc_trunk_sid=byoc_trunk_sid,
                     emergency_caller_sid=emergency_caller_sid,
+                    transfer_caller_id=transfer_caller_id,
+                    transfer_mode=transfer_mode,
                 ),
             )
         )
@@ -822,10 +870,36 @@ class _AsyncSipDomainAuthResource:
         self.registrations = _AsyncSipDomainAuthRegistrationsResource(transport)
 
 
+class _SipDomainRecordingAsyncResource(AsyncResource):
+    def __init__(self, transport: AsyncTransport | _ScopedTransport, domain_sid: str) -> None:
+        super().__init__(transport)
+        self._domain_sid = domain_sid
+
+    def _root(self) -> str:
+        return self._path("SIP", "Domains", self._domain_sid, "Recording")
+
+    async def fetch(self) -> SipDomainRecording:
+        return SipDomainRecording.model_validate(await self._t.request("GET", self._root()))
+
+    async def update(
+        self,
+        *,
+        mode: SipDomainRecordingMode | None = None,
+        trim: SipDomainRecordingTrim | None = None,
+    ) -> SipDomainRecording:
+        body = UpdateSipDomainRecordingRequest(mode=mode, trim=trim).to_form()
+        return SipDomainRecording.model_validate(
+            await self._t.request("POST", self._root(), data=body)
+        )
+
+
 class SipDomainsAsyncResource(AsyncResource):
     def __init__(self, transport: AsyncTransport | _ScopedTransport) -> None:
         super().__init__(transport)
         self.auth = _AsyncSipDomainAuthResource(transport)
+
+    def recording(self, domain_sid: str) -> _SipDomainRecordingAsyncResource:
+        return _SipDomainRecordingAsyncResource(self._t, domain_sid)
 
     async def list(
         self,
@@ -862,6 +936,8 @@ class SipDomainsAsyncResource(AsyncResource):
         emergency_calling_enabled: bool | None = None,
         byoc_trunk_sid: str | None = None,
         emergency_caller_sid: str | None = None,
+        transfer_caller_id: SipDomainTransferCallerId | None = None,
+        transfer_mode: SipDomainTransferMode | None = None,
     ) -> SipDomain:
         return SipDomain.model_validate(
             await self._t.request(
@@ -881,6 +957,8 @@ class SipDomainsAsyncResource(AsyncResource):
                     emergency_calling_enabled=emergency_calling_enabled,
                     byoc_trunk_sid=byoc_trunk_sid,
                     emergency_caller_sid=emergency_caller_sid,
+                    transfer_caller_id=transfer_caller_id,
+                    transfer_mode=transfer_mode,
                 ),
             )
         )
@@ -921,6 +999,8 @@ class SipDomainsAsyncResource(AsyncResource):
         emergency_calling_enabled: bool | None = None,
         byoc_trunk_sid: str | None = None,
         emergency_caller_sid: str | None = None,
+        transfer_caller_id: SipDomainTransferCallerId | None = None,
+        transfer_mode: SipDomainTransferMode | None = None,
     ) -> SipDomain:
         return SipDomain.model_validate(
             await self._t.request(
@@ -939,6 +1019,8 @@ class SipDomainsAsyncResource(AsyncResource):
                     emergency_calling_enabled=emergency_calling_enabled,
                     byoc_trunk_sid=byoc_trunk_sid,
                     emergency_caller_sid=emergency_caller_sid,
+                    transfer_caller_id=transfer_caller_id,
+                    transfer_mode=transfer_mode,
                 ),
             )
         )

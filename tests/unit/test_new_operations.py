@@ -273,6 +273,133 @@ CASES: list[tuple[str, Callable[[Any], Any], str, str, str, bytes, bytes]] = [
         b"",
         b"",
     ),
+    (
+        "keys.list",
+        lambda c: c.keys.list(page=2, page_size=5, page_token="tok"),
+        "GET",
+        DEFAULT,
+        f"{A}/Keys.json",
+        b"Page=2&PageSize=5&PageToken=tok",
+        b"",
+    ),
+    (
+        "keys.create",
+        lambda c: c.keys.create(friendly_name="Desk", idempotency_key="key-1"),
+        "POST",
+        DEFAULT,
+        f"{A}/Keys.json",
+        b"",
+        b"FriendlyName=Desk",
+    ),
+    (
+        "keys.fetch",
+        lambda c: c.keys.fetch("SK1"),
+        "GET",
+        DEFAULT,
+        f"{A}/Keys/SK1.json",
+        b"",
+        b"",
+    ),
+    (
+        "keys.update",
+        lambda c: c.keys.update("SK1", friendly_name="New Name", idempotency_key="key-2"),
+        "POST",
+        DEFAULT,
+        f"{A}/Keys/SK1.json",
+        b"",
+        b"FriendlyName=New+Name",
+    ),
+    (
+        "keys.delete",
+        lambda c: c.keys.delete("SK1"),
+        "DELETE",
+        DEFAULT,
+        f"{A}/Keys/SK1.json",
+        b"",
+        b"",
+    ),
+    (
+        "sip_domain_recording.fetch",
+        lambda c: c.sip.domains.recording("SD1").fetch(),
+        "GET",
+        DEFAULT,
+        f"{A}/SIP/Domains/SD1/Recording.json",
+        b"",
+        b"",
+    ),
+    (
+        "sip_domain_recording.update",
+        lambda c: c.sip.domains.recording("SD1").update(
+            mode="record-from-answer", trim="do-not-trim"
+        ),
+        "POST",
+        DEFAULT,
+        f"{A}/SIP/Domains/SD1/Recording.json",
+        b"",
+        b"Mode=record-from-answer&Trim=do-not-trim",
+    ),
+    (
+        "userDefinedMessageSubscriptions.create",
+        lambda c: c.calls.create_user_defined_message_subscription(
+            "CA1",
+            callback="https://example.com/hook",
+            method="POST",
+            idempotency_key="form-1",
+            idempotency_header="header-1",
+        ),
+        "POST",
+        DEFAULT,
+        f"{A}/Calls/CA1/UserDefinedMessageSubscriptions.json",
+        b"",
+        b"Callback=https%3A%2F%2Fexample.com%2Fhook&Method=POST&IdempotencyKey=form-1",
+    ),
+    (
+        "userDefinedMessageSubscriptions.delete",
+        lambda c: c.calls.delete_user_defined_message_subscription("CA1", "ZY1"),
+        "DELETE",
+        DEFAULT,
+        f"{A}/Calls/CA1/UserDefinedMessageSubscriptions/ZY1.json",
+        b"",
+        b"",
+    ),
+    (
+        "voice.v1.dialingPermissions.bulkCountryUpdates.create",
+        lambda c: c.voice_v1.dialing_permissions.bulk_country_updates.create(update_request="[]"),
+        "POST",
+        DEFAULT,
+        "/v1/DialingPermissions/BulkCountryUpdates",
+        b"",
+        b"UpdateRequest=%5B%5D",
+    ),
+    (
+        "voice.v1.dialingPermissions.countries.list",
+        lambda c: c.voice_v1.dialing_permissions.countries.list(iso_code="US", page_size=5),
+        "GET",
+        DEFAULT,
+        "/v1/DialingPermissions/Countries",
+        b"IsoCode=US&PageSize=5",
+        b"",
+    ),
+    (
+        "voice.v1.dialingPermissions.countries.fetch",
+        lambda c: c.voice_v1.dialing_permissions.countries.fetch("US"),
+        "GET",
+        DEFAULT,
+        "/v1/DialingPermissions/Countries/US",
+        b"",
+        b"",
+    ),
+    (
+        "voice.v1.dialingPermissions.countries.highRiskSpecialPrefixes.list",
+        lambda c: c.voice_v1.dialing_permissions.countries.high_risk_special_prefixes("US").list(
+            page=2
+        ),
+        "GET",
+        DEFAULT,
+        "/v1/DialingPermissions/Countries/US/HighRiskSpecialPrefixes",
+        b"Page=2",
+        b"",
+    ),
 ]
 
 
@@ -305,6 +432,43 @@ def test_new_operation_wire_format(
     assert ("authorization" in sent.headers) is op.auth
 
 
-def test_all_36_added_operations_are_listed() -> None:
-    assert len(CASES) == 36
-    assert len({c[0] for c in CASES}) == 36
+def test_idempotency_header_is_not_a_form_field() -> None:
+    recorder = H.Recorder()
+    client, _ = H.make_clients(recorder)
+    client.keys.create(idempotency_key="header-1")
+    sent = recorder.requests[0]
+    assert sent.headers["Idempotency-Key"] == "header-1"
+    assert b"Idempotency" not in sent.content
+
+    recorder.requests.clear()
+    client.calls.create_user_defined_message_subscription(
+        "CA1",
+        callback="https://example.com/hook",
+        idempotency_key="form-1",
+        idempotency_header="header-2",
+    )
+    sent = recorder.requests[0]
+    assert sent.headers["Idempotency-Key"] == "header-2"
+    assert b"IdempotencyKey=form-1" in sent.content
+    assert b"header-2" not in sent.content
+
+
+def test_key_idempotency_header_rejects_empty_value() -> None:
+    recorder = H.Recorder()
+    client, _ = H.make_clients(recorder)
+    with pytest.raises(ValueError, match="idempotency_key must not be empty"):
+        client.keys.create(idempotency_key="")
+    assert recorder.requests == []
+
+
+def test_sip_domain_recording_requires_mode_or_trim() -> None:
+    recorder = H.Recorder()
+    client, _ = H.make_clients(recorder)
+    with pytest.raises(ValueError, match="Mode or Trim is required"):
+        client.sip.domains.recording("SD1").update()
+    assert recorder.requests == []
+
+
+def test_all_49_added_operations_are_listed() -> None:
+    assert len(CASES) == 49
+    assert len({c[0] for c in CASES}) == 49

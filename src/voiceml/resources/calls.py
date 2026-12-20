@@ -13,6 +13,8 @@ from ..models import (
     CallPayment,
     CallTranscription,
     CreateCallRequest,
+    CreateUserDefinedMessageRequest,
+    CreateUserDefinedMessageSubscriptionRequest,
     EventsList,
     Notification,
     NotificationsList,
@@ -31,6 +33,8 @@ from ..models import (
     UpdateCallRequest,
     UpdatePaymentRequest,
     UpdateRecordingRequest,
+    UserDefinedMessage,
+    UserDefinedMessageSubscription,
 )
 from ..models.payments import (
     PaymentBankAccountType,
@@ -127,8 +131,8 @@ def _page_params(
 
 def _start_payment_form(
     *,
-    idempotency_key: str | None,
-    status_callback: str | None,
+    idempotency_key: str,
+    status_callback: str,
     bank_account_type: PaymentBankAccountType | None,
     charge_amount: str | None,
     currency: str | None,
@@ -170,8 +174,8 @@ def _start_payment_form(
 
 def _update_payment_form(
     *,
-    idempotency_key: str | None,
-    status_callback: str | None,
+    idempotency_key: str,
+    status_callback: str,
     capture: PaymentCapture | None,
     status: PaymentSessionStatus | None,
 ) -> dict[str, object]:
@@ -457,15 +461,49 @@ class CallsResource(Resource):
             )
         )
 
-    # --- UserDefinedMessages — server returns 501. Kept for API completeness. ---
+    # --- UserDefinedMessages ---
 
-    def send_user_defined_message(self, call_sid: str) -> None:
-        """``POST /Calls/{sid}/UserDefinedMessages`` — always raises ``NotImplementedAPIError``.
+    def send_user_defined_message(
+        self, call_sid: str, *, content: str, idempotency_key: str | None = None
+    ) -> UserDefinedMessage:
+        """Send a user-defined message to the Voice SDK client on a live call."""
+        body = CreateUserDefinedMessageRequest(
+            content=content, idempotency_key=idempotency_key
+        ).to_form()
+        return UserDefinedMessage.model_validate(
+            self._t.request("POST", self._path("Calls", call_sid, "UserDefinedMessages"), data=body)
+        )
 
-        Mounted on the server only as a 501 stub. The SDK forwards the call so callers get a
-        clean exception rather than discovering at runtime that the endpoint doesn't exist.
-        """
-        self._t.request("POST", self._path("Calls", call_sid, "UserDefinedMessages"))
+    def create_user_defined_message_subscription(
+        self,
+        call_sid: str,
+        *,
+        callback: str,
+        method: Literal["GET", "POST"] | None = None,
+        idempotency_key: str | None = None,
+        idempotency_header: str | None = None,
+    ) -> UserDefinedMessageSubscription:
+        """Subscribe a callback to user-defined messages on a call leg."""
+        body = CreateUserDefinedMessageSubscriptionRequest(
+            callback=callback, method=method, idempotency_key=idempotency_key
+        ).to_form()
+        headers = (
+            {"Idempotency-Key": idempotency_header} if idempotency_header is not None else None
+        )
+        return UserDefinedMessageSubscription.model_validate(
+            self._t.request(
+                "POST",
+                self._path("Calls", call_sid, "UserDefinedMessageSubscriptions"),
+                data=body,
+                headers=headers,
+            )
+        )
+
+    def delete_user_defined_message_subscription(self, call_sid: str, sid: str) -> None:
+        self._t.request(
+            "DELETE",
+            self._path("Calls", call_sid, "UserDefinedMessageSubscriptions", sid),
+        )
 
     # --- Payments — REST companion to the ``<Pay>`` TwiML verb. ---
 
@@ -473,8 +511,8 @@ class CallsResource(Resource):
         self,
         call_sid: str,
         *,
-        idempotency_key: str | None = None,
-        status_callback: str | None = None,
+        idempotency_key: str,
+        status_callback: str,
         bank_account_type: PaymentBankAccountType | None = None,
         charge_amount: str | None = None,
         currency: str | None = None,
@@ -530,8 +568,8 @@ class CallsResource(Resource):
         call_sid: str,
         payment_sid: str,
         *,
-        idempotency_key: str | None = None,
-        status_callback: str | None = None,
+        idempotency_key: str,
+        status_callback: str,
         capture: PaymentCapture | None = None,
         status: PaymentSessionStatus | None = None,
     ) -> CallPayment:
@@ -818,15 +856,54 @@ class CallsAsyncResource(AsyncResource):
             )
         )
 
-    async def send_user_defined_message(self, call_sid: str) -> None:
-        await self._t.request("POST", self._path("Calls", call_sid, "UserDefinedMessages"))
+    async def send_user_defined_message(
+        self, call_sid: str, *, content: str, idempotency_key: str | None = None
+    ) -> UserDefinedMessage:
+        body = CreateUserDefinedMessageRequest(
+            content=content, idempotency_key=idempotency_key
+        ).to_form()
+        return UserDefinedMessage.model_validate(
+            await self._t.request(
+                "POST", self._path("Calls", call_sid, "UserDefinedMessages"), data=body
+            )
+        )
+
+    async def create_user_defined_message_subscription(
+        self,
+        call_sid: str,
+        *,
+        callback: str,
+        method: Literal["GET", "POST"] | None = None,
+        idempotency_key: str | None = None,
+        idempotency_header: str | None = None,
+    ) -> UserDefinedMessageSubscription:
+        body = CreateUserDefinedMessageSubscriptionRequest(
+            callback=callback, method=method, idempotency_key=idempotency_key
+        ).to_form()
+        headers = (
+            {"Idempotency-Key": idempotency_header} if idempotency_header is not None else None
+        )
+        return UserDefinedMessageSubscription.model_validate(
+            await self._t.request(
+                "POST",
+                self._path("Calls", call_sid, "UserDefinedMessageSubscriptions"),
+                data=body,
+                headers=headers,
+            )
+        )
+
+    async def delete_user_defined_message_subscription(self, call_sid: str, sid: str) -> None:
+        await self._t.request(
+            "DELETE",
+            self._path("Calls", call_sid, "UserDefinedMessageSubscriptions", sid),
+        )
 
     async def start_payment(
         self,
         call_sid: str,
         *,
-        idempotency_key: str | None = None,
-        status_callback: str | None = None,
+        idempotency_key: str,
+        status_callback: str,
         bank_account_type: PaymentBankAccountType | None = None,
         charge_amount: str | None = None,
         currency: str | None = None,
@@ -876,8 +953,8 @@ class CallsAsyncResource(AsyncResource):
         call_sid: str,
         payment_sid: str,
         *,
-        idempotency_key: str | None = None,
-        status_callback: str | None = None,
+        idempotency_key: str,
+        status_callback: str,
         capture: PaymentCapture | None = None,
         status: PaymentSessionStatus | None = None,
     ) -> CallPayment:

@@ -94,7 +94,7 @@ with Client(account_sid="AC…", api_key="…") as c:
 
 | Resource | Sync + Async | Covers |
 |---|---|---|
-| `client.calls` | create, get, list, iter, update, delete | per-call recordings (incl. `Twilio.CURRENT`), start/stop streams, SIPREC and live transcriptions, notifications, events, payments, user-defined messages |
+| `client.calls` | create, get, list, iter, update, delete | per-call recordings (incl. `Twilio.CURRENT`), start/stop streams, SIPREC and live transcriptions, notifications, events, payments, user-defined messages and subscriptions |
 | `client.conferences` | get, list, iter, end | participants (create / mute / hold / kick), recordings (start, list, update, delete) |
 | `client.queues` | create, get, list, iter, update, delete | members: list, get, peek / dequeue front or a specific member |
 | `client.applications` | create, get, list, update, delete | voice + SMS callback bundles |
@@ -103,14 +103,15 @@ with Client(account_sid="AC…", api_key="…") as c:
 | `client.messages` | create (SMS / MMS), fetch, list, iter, update, delete, `create_feedback` | media: `list_media`, `get_media`, `delete_media` |
 | `client.incoming_phone_numbers` | create, get, list, iter, update, delete | voice + SMS routing; `list_/create_` `local`, `mobile`, `toll_free` |
 | `client.outgoing_caller_ids` | create (verification), get, list, iter, update, delete | |
+| `client.keys` | create, fetch, list, iter, update, delete | API keys; the secret is returned only at creation; optional idempotency headers |
 | `client.accounts` | fetch, update, `rotate_key` | the authenticated account (`ConflictError` on concurrent update); `rotate_key` returns the new API key once |
 | `client.balance` | fetch | |
 | `client.usage_records` | list, iter, `list_all_time`, `list_daily`, `list_last_month`, `list_monthly`, `list_this_month`, `list_today`, `list_yearly`, `list_yesterday` | |
 | `client.notifications` | get, list | account-wide alert log |
 | `client.monitor_v1` | alerts: list, iter, fetch | failure events (call errors and message delivery failures) |
 | `client.exports` | list, download | daily event-log archives |
-| `client.sip` | domains, credential_lists (+ credentials), ip_access_control_lists (+ ip_addresses), registrations | domain ↔ ACL / credential-list mappings (historical, `auth.calls`, `auth.registrations`) |
-| `client.voice_v1` | byoc_trunks, connection_policies (+ targets), settings, source_ip_mappings, ip_records | |
+| `client.sip` | domains (+ recording), credential_lists (+ credentials), ip_access_control_lists (+ ip_addresses), registrations | domain ↔ ACL / credential-list mappings (historical, `auth.calls`, `auth.registrations`) |
+| `client.voice_v1` | byoc_trunks, connection_policies (+ targets), dialing_permissions (countries, high-risk prefixes, bulk updates), settings, source_ip_mappings, ip_records | |
 | `client.routes_v2` | phone_numbers, sip_domains | inbound processing region |
 | `client.pricing` | `v1.{voice,messaging,phone_numbers}`, `v2.{voice,trunking}` | read-only rate lookups |
 | `client.conversations_v1` | conversations, messages, participants, webhooks, roles, users, credentials, configuration, services (+ service-scoped resources) | served from `conversations.voicetel.com` |

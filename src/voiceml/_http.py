@@ -241,6 +241,7 @@ class Transport(_Transport):
         base_url: str | None = None,
         auth: bool = True,
         accept: str = "application/json",
+        headers: dict[str, str] | None = None,
     ) -> Any:
         response = self._send(
             method,
@@ -250,6 +251,7 @@ class Transport(_Transport):
             json=json,
             auth=auth,
             accept=accept,
+            headers=headers,
         )
         return parse_response(response)
 
@@ -263,6 +265,7 @@ class Transport(_Transport):
         json: Any = None,
         auth: bool = True,
         accept: str = "application/json",
+        headers: dict[str, str] | None = None,
     ) -> httpx.Response:
         credentials = self._auth(auth)
         attempt = 0
@@ -274,7 +277,10 @@ class Transport(_Transport):
                     params=clean_params(params),
                     data=clean_params(data),
                     content=encode_json(json),
-                    headers=self._headers(accept, json_body=json is not None),
+                    headers={
+                        **self._headers(accept, json_body=json is not None),
+                        **(headers or {}),
+                    },
                     auth=credentials,
                     follow_redirects=False,
                 )
@@ -379,6 +385,7 @@ class AsyncTransport(_Transport):
         base_url: str | None = None,
         auth: bool = True,
         accept: str = "application/json",
+        headers: dict[str, str] | None = None,
     ) -> Any:
         response = await self._send(
             method,
@@ -388,6 +395,7 @@ class AsyncTransport(_Transport):
             json=json,
             auth=auth,
             accept=accept,
+            headers=headers,
         )
         return parse_response(response)
 
@@ -401,6 +409,7 @@ class AsyncTransport(_Transport):
         json: Any = None,
         auth: bool = True,
         accept: str = "application/json",
+        headers: dict[str, str] | None = None,
     ) -> httpx.Response:
         credentials = self._auth(auth)
         attempt = 0
@@ -412,7 +421,10 @@ class AsyncTransport(_Transport):
                     params=clean_params(params),
                     data=clean_params(data),
                     content=encode_json(json),
-                    headers=self._headers(accept, json_body=json is not None),
+                    headers={
+                        **self._headers(accept, json_body=json is not None),
+                        **(headers or {}),
+                    },
                     auth=credentials,
                     follow_redirects=False,
                 )
@@ -513,6 +525,7 @@ class _ScopedTransport:
         data: dict[str, Any] | None = None,
         json: Any = None,
         auth: bool = True,
+        headers: dict[str, str] | None = None,
     ) -> Any:
         return self._inner.request(
             method,
@@ -522,6 +535,7 @@ class _ScopedTransport:
             json=json,
             base_url=self._base_url,
             auth=auth,
+            headers=headers,
         )
 
     def fetch_bytes(self, path: str, *, accept: str = "*/*", auth: bool = True) -> Any:

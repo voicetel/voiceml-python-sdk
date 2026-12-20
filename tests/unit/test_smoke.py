@@ -18,7 +18,6 @@ from voiceml import (
     Client,
     ConfigurationError,
     NotFoundError,
-    NotImplementedAPIError,
     RateLimitError,
     __version__,
 )
@@ -384,17 +383,28 @@ def test_429_raises_rate_limit(httpx_mock: HTTPXMock):
             c.calls.get(sid)
 
 
-def test_501_user_defined_messages(httpx_mock: HTTPXMock):
+def test_user_defined_message(httpx_mock: HTTPXMock):
     sid = "CA" + "b" * 32
+    message_sid = "KX" + "c" * 32
     httpx_mock.add_response(
         method="POST",
         url=f"{BASE}/2010-04-01/Accounts/{ACCOUNT_SID}/Calls/{sid}/UserDefinedMessages.json",
-        json={"code": 20501, "message": "Not Implemented", "status": 501},
-        status_code=501,
+        json={
+            "sid": message_sid,
+            "account_sid": ACCOUNT_SID,
+            "call_sid": sid,
+            "date_created": "Fri, 19 Dec 2026 00:00:00 +0000",
+        },
+        status_code=201,
     )
     with Client(account_sid=ACCOUNT_SID, api_key=API_KEY) as c:
-        with pytest.raises(NotImplementedAPIError):
-            c.calls.send_user_defined_message(sid)
+        message = c.calls.send_user_defined_message(
+            sid, content="hello", idempotency_key="message-1"
+        )
+    assert message.sid == message_sid
+    sent = httpx_mock.get_request()
+    assert sent is not None
+    assert sent.content == b"Content=hello&IdempotencyKey=message-1"
 
 
 def test_api_error_base_catches_all(httpx_mock: HTTPXMock):

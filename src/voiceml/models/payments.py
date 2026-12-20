@@ -35,15 +35,15 @@ PaymentSessionStatus = Literal["complete", "cancel"]
 
 
 class CallPayment(_Base):
-    """A Twilio-compatible CallPayment resource."""
+    """A Twilio-compatible CallPayment resource; required fields are nullable."""
 
-    sid: str
-    account_sid: str
-    call_sid: str
+    sid: str | None
+    account_sid: str | None
+    call_sid: str | None
     api_version: str | None = None
-    date_created: str
-    date_updated: str
-    uri: str
+    date_created: str | None
+    date_updated: str | None
+    uri: str | None
 
 
 class StartPaymentRequest(_Request):
@@ -54,8 +54,8 @@ class StartPaymentRequest(_Request):
     visibility but replay-dedup is NOT enforced today.
     """
 
-    idempotency_key: str | None = Field(default=None, alias="IdempotencyKey")
-    status_callback: str | None = Field(default=None, alias="StatusCallback")
+    idempotency_key: str = Field(alias="IdempotencyKey")
+    status_callback: str = Field(alias="StatusCallback")
     bank_account_type: PaymentBankAccountType | None = Field(default=None, alias="BankAccountType")
     charge_amount: str | None = Field(default=None, alias="ChargeAmount")
     currency: str | None = Field(default=None, alias="Currency")
@@ -81,7 +81,7 @@ class UpdatePaymentRequest(_Request):
     (``Status=complete`` / ``Status=cancel``).
     """
 
-    idempotency_key: str | None = Field(default=None, alias="IdempotencyKey")
-    status_callback: str | None = Field(default=None, alias="StatusCallback")
+    idempotency_key: str = Field(alias="IdempotencyKey")
+    status_callback: str = Field(alias="StatusCallback")
     capture: PaymentCapture | None = Field(default=None, alias="Capture")
     status: PaymentSessionStatus | None = Field(default=None, alias="Status")

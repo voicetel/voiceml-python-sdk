@@ -37,6 +37,8 @@ from .resources import (
     ExportsResource,
     IncomingPhoneNumbersAsyncResource,
     IncomingPhoneNumbersResource,
+    KeysAsyncResource,
+    KeysResource,
     MessagesAsyncResource,
     MessagesResource,
     MessagingV1AsyncResource,
@@ -193,6 +195,7 @@ class Client(_ClientBase):
         self.applications = ApplicationsResource(self._transport)
         self.recordings = RecordingsResource(self._transport)
         self.incoming_phone_numbers = IncomingPhoneNumbersResource(self._transport)
+        self.keys = KeysResource(self._transport)
         self.messages = MessagesResource(self._transport)
         self.messaging_v1 = MessagingV1Resource(messaging_transport)
         self.notifications = NotificationsResource(self._transport)
@@ -294,6 +297,7 @@ class AsyncClient(_ClientBase):
         self.applications = ApplicationsAsyncResource(self._transport)
         self.recordings = RecordingsAsyncResource(self._transport)
         self.incoming_phone_numbers = IncomingPhoneNumbersAsyncResource(self._transport)
+        self.keys = KeysAsyncResource(self._transport)
         self.messages = MessagesAsyncResource(self._transport)
         self.messaging_v1 = MessagingV1AsyncResource(messaging_transport)
         self.notifications = NotificationsAsyncResource(self._transport)
