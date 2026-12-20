@@ -6,7 +6,6 @@ from collections.abc import AsyncIterator, Iterator
 from datetime import date
 
 from ..models import UsageRecord, UsageRecordList
-from ..models.usage import UsageCategory
 from ._base import AsyncResource, Resource
 
 DateFilter = str | date
@@ -19,7 +18,7 @@ class UsageRecordsResource(Resource):
         self,
         window: str | None,
         *,
-        category: UsageCategory | str | None = None,
+        category: str | None = None,
         start_date: DateFilter | None = None,
         end_date: DateFilter | None = None,
         include_subaccounts: bool | None = None,
@@ -47,7 +46,7 @@ class UsageRecordsResource(Resource):
     def list(
         self,
         *,
-        category: UsageCategory | str | None = None,
+        category: str | None = None,
         start_date: DateFilter | None = None,
         end_date: DateFilter | None = None,
         include_subaccounts: bool | None = None,
@@ -73,7 +72,7 @@ class UsageRecordsResource(Resource):
     def list_all_time(
         self,
         *,
-        category: UsageCategory | str | None = None,
+        category: str | None = None,
         start_date: DateFilter | None = None,
         end_date: DateFilter | None = None,
         include_subaccounts: bool | None = None,
@@ -96,7 +95,7 @@ class UsageRecordsResource(Resource):
     def list_daily(
         self,
         *,
-        category: UsageCategory | str | None = None,
+        category: str | None = None,
         start_date: DateFilter | None = None,
         end_date: DateFilter | None = None,
         include_subaccounts: bool | None = None,
@@ -119,7 +118,7 @@ class UsageRecordsResource(Resource):
     def list_last_month(
         self,
         *,
-        category: UsageCategory | str | None = None,
+        category: str | None = None,
         start_date: DateFilter | None = None,
         end_date: DateFilter | None = None,
         include_subaccounts: bool | None = None,
@@ -142,7 +141,7 @@ class UsageRecordsResource(Resource):
     def list_monthly(
         self,
         *,
-        category: UsageCategory | str | None = None,
+        category: str | None = None,
         start_date: DateFilter | None = None,
         end_date: DateFilter | None = None,
         include_subaccounts: bool | None = None,
@@ -165,7 +164,7 @@ class UsageRecordsResource(Resource):
     def list_this_month(
         self,
         *,
-        category: UsageCategory | str | None = None,
+        category: str | None = None,
         start_date: DateFilter | None = None,
         end_date: DateFilter | None = None,
         include_subaccounts: bool | None = None,
@@ -188,7 +187,7 @@ class UsageRecordsResource(Resource):
     def list_today(
         self,
         *,
-        category: UsageCategory | str | None = None,
+        category: str | None = None,
         start_date: DateFilter | None = None,
         end_date: DateFilter | None = None,
         include_subaccounts: bool | None = None,
@@ -211,7 +210,7 @@ class UsageRecordsResource(Resource):
     def list_yearly(
         self,
         *,
-        category: UsageCategory | str | None = None,
+        category: str | None = None,
         start_date: DateFilter | None = None,
         end_date: DateFilter | None = None,
         include_subaccounts: bool | None = None,
@@ -234,7 +233,7 @@ class UsageRecordsResource(Resource):
     def list_yesterday(
         self,
         *,
-        category: UsageCategory | str | None = None,
+        category: str | None = None,
         start_date: DateFilter | None = None,
         end_date: DateFilter | None = None,
         include_subaccounts: bool | None = None,
@@ -257,7 +256,7 @@ class UsageRecordsResource(Resource):
     def iter(
         self,
         *,
-        category: UsageCategory | str | None = None,
+        category: str | None = None,
         start_date: DateFilter | None = None,
         end_date: DateFilter | None = None,
         include_subaccounts: bool | None = None,
@@ -282,7 +281,7 @@ class UsageRecordsAsyncResource(AsyncResource):
         self,
         window: str | None,
         *,
-        category: UsageCategory | str | None = None,
+        category: str | None = None,
         start_date: DateFilter | None = None,
         end_date: DateFilter | None = None,
         include_subaccounts: bool | None = None,
@@ -310,7 +309,7 @@ class UsageRecordsAsyncResource(AsyncResource):
     async def list(
         self,
         *,
-        category: UsageCategory | str | None = None,
+        category: str | None = None,
         start_date: DateFilter | None = None,
         end_date: DateFilter | None = None,
         include_subaccounts: bool | None = None,
@@ -336,7 +335,7 @@ class UsageRecordsAsyncResource(AsyncResource):
     async def list_all_time(
         self,
         *,
-        category: UsageCategory | str | None = None,
+        category: str | None = None,
         start_date: DateFilter | None = None,
         end_date: DateFilter | None = None,
         include_subaccounts: bool | None = None,
@@ -359,7 +358,7 @@ class UsageRecordsAsyncResource(AsyncResource):
     async def list_daily(
         self,
         *,
-        category: UsageCategory | str | None = None,
+        category: str | None = None,
         start_date: DateFilter | None = None,
         end_date: DateFilter | None = None,
         include_subaccounts: bool | None = None,
@@ -382,7 +381,7 @@ class UsageRecordsAsyncResource(AsyncResource):
     async def list_last_month(
         self,
         *,
-        category: UsageCategory | str | None = None,
+        category: str | None = None,
         start_date: DateFilter | None = None,
         end_date: DateFilter | None = None,
         include_subaccounts: bool | None = None,
@@ -405,7 +404,7 @@ class UsageRecordsAsyncResource(AsyncResource):
     async def list_monthly(
         self,
         *,
-        category: UsageCategory | str | None = None,
+        category: str | None = None,
         start_date: DateFilter | None = None,
         end_date: DateFilter | None = None,
         include_subaccounts: bool | None = None,
@@ -428,7 +427,7 @@ class UsageRecordsAsyncResource(AsyncResource):
     async def list_this_month(
         self,
         *,
-        category: UsageCategory | str | None = None,
+        category: str | None = None,
         start_date: DateFilter | None = None,
         end_date: DateFilter | None = None,
         include_subaccounts: bool | None = None,
@@ -451,7 +450,7 @@ class UsageRecordsAsyncResource(AsyncResource):
     async def list_today(
         self,
         *,
-        category: UsageCategory | str | None = None,
+        category: str | None = None,
         start_date: DateFilter | None = None,
         end_date: DateFilter | None = None,
         include_subaccounts: bool | None = None,
@@ -474,7 +473,7 @@ class UsageRecordsAsyncResource(AsyncResource):
     async def list_yearly(
         self,
         *,
-        category: UsageCategory | str | None = None,
+        category: str | None = None,
         start_date: DateFilter | None = None,
         end_date: DateFilter | None = None,
         include_subaccounts: bool | None = None,
@@ -497,7 +496,7 @@ class UsageRecordsAsyncResource(AsyncResource):
     async def list_yesterday(
         self,
         *,
-        category: UsageCategory | str | None = None,
+        category: str | None = None,
         start_date: DateFilter | None = None,
         end_date: DateFilter | None = None,
         include_subaccounts: bool | None = None,
@@ -520,7 +519,7 @@ class UsageRecordsAsyncResource(AsyncResource):
     async def iter(
         self,
         *,
-        category: UsageCategory | str | None = None,
+        category: str | None = None,
         start_date: DateFilter | None = None,
         end_date: DateFilter | None = None,
         include_subaccounts: bool | None = None,
