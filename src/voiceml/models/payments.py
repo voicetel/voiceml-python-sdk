@@ -30,6 +30,10 @@ PaymentCapture = Literal[
     "postal-code",
     "bank-routing-number",
     "bank-account-number",
+    "payment-card-number-matcher",
+    "expiration-date-matcher",
+    "security-code-matcher",
+    "postal-code-matcher",
 ]
 PaymentSessionStatus = Literal["complete", "cancel"]
 

@@ -13,7 +13,7 @@ from ..models import (
     QueueMemberList,
     UpdateQueueRequest,
 )
-from ._base import AsyncResource, Resource
+from ._base import AsyncResource, Resource, idempotency_headers
 
 
 def _page_params(
@@ -23,9 +23,14 @@ def _page_params(
 
 
 class QueuesResource(Resource):
-    def create(self, body: CreateQueueRequest) -> Queue:
+    def create(self, body: CreateQueueRequest, *, idempotency_key: str | None = None) -> Queue:
         return Queue.model_validate(
-            self._t.request("POST", self._path("Queues"), data=body.to_form())
+            self._t.request(
+                "POST",
+                self._path("Queues"),
+                data=body.to_form(),
+                headers=idempotency_headers(idempotency_key),
+            )
         )
 
     def list(
@@ -50,9 +55,16 @@ class QueuesResource(Resource):
     def get(self, queue_sid: str) -> Queue:
         return Queue.model_validate(self._t.request("GET", self._path("Queues", queue_sid)))
 
-    def update(self, queue_sid: str, body: UpdateQueueRequest) -> Queue:
+    def update(
+        self, queue_sid: str, body: UpdateQueueRequest, *, idempotency_key: str | None = None
+    ) -> Queue:
         return Queue.model_validate(
-            self._t.request("POST", self._path("Queues", queue_sid), data=body.to_form())
+            self._t.request(
+                "POST",
+                self._path("Queues", queue_sid),
+                data=body.to_form(),
+                headers=idempotency_headers(idempotency_key),
+            )
         )
 
     def delete(self, queue_sid: str) -> None:
@@ -81,12 +93,15 @@ class QueuesResource(Resource):
             self._t.request("GET", self._path("Queues", queue_sid, "Members", "Front"))
         )
 
-    def dequeue_front(self, queue_sid: str, body: DequeueRequest) -> QueueMember:
+    def dequeue_front(
+        self, queue_sid: str, body: DequeueRequest, *, idempotency_key: str | None = None
+    ) -> QueueMember:
         return QueueMember.model_validate(
             self._t.request(
                 "POST",
                 self._path("Queues", queue_sid, "Members", "Front"),
                 data=body.to_form(),
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
@@ -95,20 +110,35 @@ class QueuesResource(Resource):
             self._t.request("GET", self._path("Queues", queue_sid, "Members", call_sid))
         )
 
-    def dequeue_member(self, queue_sid: str, call_sid: str, body: DequeueRequest) -> QueueMember:
+    def dequeue_member(
+        self,
+        queue_sid: str,
+        call_sid: str,
+        body: DequeueRequest,
+        *,
+        idempotency_key: str | None = None,
+    ) -> QueueMember:
         return QueueMember.model_validate(
             self._t.request(
                 "POST",
                 self._path("Queues", queue_sid, "Members", call_sid),
                 data=body.to_form(),
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
 
 class QueuesAsyncResource(AsyncResource):
-    async def create(self, body: CreateQueueRequest) -> Queue:
+    async def create(
+        self, body: CreateQueueRequest, *, idempotency_key: str | None = None
+    ) -> Queue:
         return Queue.model_validate(
-            await self._t.request("POST", self._path("Queues"), data=body.to_form())
+            await self._t.request(
+                "POST",
+                self._path("Queues"),
+                data=body.to_form(),
+                headers=idempotency_headers(idempotency_key),
+            )
         )
 
     async def list(
@@ -134,9 +164,16 @@ class QueuesAsyncResource(AsyncResource):
     async def get(self, queue_sid: str) -> Queue:
         return Queue.model_validate(await self._t.request("GET", self._path("Queues", queue_sid)))
 
-    async def update(self, queue_sid: str, body: UpdateQueueRequest) -> Queue:
+    async def update(
+        self, queue_sid: str, body: UpdateQueueRequest, *, idempotency_key: str | None = None
+    ) -> Queue:
         return Queue.model_validate(
-            await self._t.request("POST", self._path("Queues", queue_sid), data=body.to_form())
+            await self._t.request(
+                "POST",
+                self._path("Queues", queue_sid),
+                data=body.to_form(),
+                headers=idempotency_headers(idempotency_key),
+            )
         )
 
     async def delete(self, queue_sid: str) -> None:
@@ -163,12 +200,15 @@ class QueuesAsyncResource(AsyncResource):
             await self._t.request("GET", self._path("Queues", queue_sid, "Members", "Front"))
         )
 
-    async def dequeue_front(self, queue_sid: str, body: DequeueRequest) -> QueueMember:
+    async def dequeue_front(
+        self, queue_sid: str, body: DequeueRequest, *, idempotency_key: str | None = None
+    ) -> QueueMember:
         return QueueMember.model_validate(
             await self._t.request(
                 "POST",
                 self._path("Queues", queue_sid, "Members", "Front"),
                 data=body.to_form(),
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
@@ -178,12 +218,18 @@ class QueuesAsyncResource(AsyncResource):
         )
 
     async def dequeue_member(
-        self, queue_sid: str, call_sid: str, body: DequeueRequest
+        self,
+        queue_sid: str,
+        call_sid: str,
+        body: DequeueRequest,
+        *,
+        idempotency_key: str | None = None,
     ) -> QueueMember:
         return QueueMember.model_validate(
             await self._t.request(
                 "POST",
                 self._path("Queues", queue_sid, "Members", call_sid),
                 data=body.to_form(),
+                headers=idempotency_headers(idempotency_key),
             )
         )

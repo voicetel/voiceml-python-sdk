@@ -19,6 +19,7 @@ from voiceml.models import (
     Message,
     MessageList,
     PaymentBankAccountType,
+    PaymentCapture,
 )
 
 ACCOUNT_SID = "AC" + "f" * 32
@@ -462,6 +463,40 @@ def test_calls_update_payment_cancel(httpx_mock: HTTPXMock):
         "IdempotencyKey": ["cancel-1"],
         "StatusCallback": ["https://example.com/pay-status"],
     }
+
+
+@pytest.mark.parametrize(
+    "capture",
+    [
+        "payment-card-number-matcher",
+        "expiration-date-matcher",
+        "security-code-matcher",
+        "postal-code-matcher",
+    ],
+)
+def test_calls_update_payment_accepts_capture_matchers(
+    httpx_mock: HTTPXMock, capture: PaymentCapture
+):
+    call_sid = "CA" + "4" * 32
+    payment_sid = "PY" + "4" * 32
+    httpx_mock.add_response(
+        method="POST",
+        url=(
+            f"{BASE}/2010-04-01/Accounts/{ACCOUNT_SID}/Calls/{call_sid}/Payments/{payment_sid}.json"
+        ),
+        json=_payment_payload(payment_sid, call_sid),
+    )
+    with Client(account_sid=ACCOUNT_SID, api_key=API_KEY) as c:
+        c.calls.update_payment(
+            call_sid,
+            payment_sid,
+            idempotency_key="capture-matcher-1",
+            status_callback="https://example.com/pay-status",
+            capture=capture,
+        )
+    sent = httpx_mock.get_request()
+    parsed = _form_body(sent.content)
+    assert parsed["Capture"] == [capture]
 
 
 async def test_calls_start_payment_async(httpx_mock: HTTPXMock):

@@ -279,6 +279,11 @@ class Transport(_Transport):
                     content=encode_json(json),
                     headers={
                         **self._headers(accept, json_body=json is not None),
+                        **(
+                            {"Content-Type": "application/x-www-form-urlencoded"}
+                            if data is not None and json is None
+                            else {}
+                        ),
                         **(headers or {}),
                     },
                     auth=credentials,
@@ -423,6 +428,11 @@ class AsyncTransport(_Transport):
                     content=encode_json(json),
                     headers={
                         **self._headers(accept, json_body=json is not None),
+                        **(
+                            {"Content-Type": "application/x-www-form-urlencoded"}
+                            if data is not None and json is None
+                            else {}
+                        ),
                         **(headers or {}),
                     },
                     auth=credentials,

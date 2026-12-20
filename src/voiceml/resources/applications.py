@@ -8,13 +8,20 @@ from ..models import (
     CreateApplicationRequest,
     UpdateApplicationRequest,
 )
-from ._base import AsyncResource, Resource
+from ._base import AsyncResource, Resource, idempotency_headers
 
 
 class ApplicationsResource(Resource):
-    def create(self, body: CreateApplicationRequest) -> Application:
+    def create(
+        self, body: CreateApplicationRequest, *, idempotency_key: str | None = None
+    ) -> Application:
         return Application.model_validate(
-            self._t.request("POST", self._path("Applications"), data=body.to_form())
+            self._t.request(
+                "POST",
+                self._path("Applications"),
+                data=body.to_form(),
+                headers=idempotency_headers(idempotency_key),
+            )
         )
 
     def list(
@@ -43,10 +50,19 @@ class ApplicationsResource(Resource):
             self._t.request("GET", self._path("Applications", application_sid))
         )
 
-    def update(self, application_sid: str, body: UpdateApplicationRequest) -> Application:
+    def update(
+        self,
+        application_sid: str,
+        body: UpdateApplicationRequest,
+        *,
+        idempotency_key: str | None = None,
+    ) -> Application:
         return Application.model_validate(
             self._t.request(
-                "POST", self._path("Applications", application_sid), data=body.to_form()
+                "POST",
+                self._path("Applications", application_sid),
+                data=body.to_form(),
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
@@ -55,9 +71,16 @@ class ApplicationsResource(Resource):
 
 
 class ApplicationsAsyncResource(AsyncResource):
-    async def create(self, body: CreateApplicationRequest) -> Application:
+    async def create(
+        self, body: CreateApplicationRequest, *, idempotency_key: str | None = None
+    ) -> Application:
         return Application.model_validate(
-            await self._t.request("POST", self._path("Applications"), data=body.to_form())
+            await self._t.request(
+                "POST",
+                self._path("Applications"),
+                data=body.to_form(),
+                headers=idempotency_headers(idempotency_key),
+            )
         )
 
     async def list(
@@ -86,12 +109,19 @@ class ApplicationsAsyncResource(AsyncResource):
             await self._t.request("GET", self._path("Applications", application_sid))
         )
 
-    async def update(self, application_sid: str, body: UpdateApplicationRequest) -> Application:
+    async def update(
+        self,
+        application_sid: str,
+        body: UpdateApplicationRequest,
+        *,
+        idempotency_key: str | None = None,
+    ) -> Application:
         return Application.model_validate(
             await self._t.request(
                 "POST",
                 self._path("Applications", application_sid),
                 data=body.to_form(),
+                headers=idempotency_headers(idempotency_key),
             )
         )
 

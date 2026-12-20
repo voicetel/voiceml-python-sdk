@@ -10,7 +10,7 @@ from collections.abc import Sequence
 
 from ..models import Account, AccountWithKey, Balance, UpdateAccountRequest
 from ..models.accounts import HttpMethod
-from ._base import AsyncResource, Resource, path
+from ._base import AsyncResource, Resource, idempotency_headers, path
 
 
 def _update_form(
@@ -70,17 +70,22 @@ class AccountsResource(Resource):
         """Fetch the authenticated account."""
         return Account.model_validate(self._t.request("GET", self._self_path()))
 
-    def rotate_key(self) -> AccountWithKey:
+    def rotate_key(self, *, idempotency_key: str | None = None) -> AccountWithKey:
         """Rotate the account's API key (``POST …/RotateKey.json``).
 
         Generates a new API key; the previous key stops working immediately.
         The new key is returned in the response (``AccountWithKey.api_key``) —
         no read endpoint exposes it, so store it right away. Raises
         :class:`voiceml.ConflictError` (code 20040) when an
-        ``Idempotency-Key`` header is replayed with a different body (the SDK
-        does not send one).
+        ``Idempotency-Key`` header is replayed with a different body.
         """
-        return AccountWithKey.model_validate(self._t.request("POST", self._path("RotateKey")))
+        return AccountWithKey.model_validate(
+            self._t.request(
+                "POST",
+                self._path("RotateKey"),
+                headers=idempotency_headers(idempotency_key),
+            )
+        )
 
     def update(
         self,
@@ -105,6 +110,7 @@ class AccountsResource(Resource):
         aws_secret_access_key: str | None = None,
         aws_kms_key_id: str | None = None,
         allow_cidr: Sequence[str] | None = None,
+        idempotency_key: str | None = None,
     ) -> Account:
         """Update account settings; only the arguments you pass are sent.
 
@@ -138,6 +144,7 @@ class AccountsResource(Resource):
                     aws_kms_key_id=aws_kms_key_id,
                     allow_cidr=allow_cidr,
                 ),
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
@@ -158,9 +165,15 @@ class AccountsAsyncResource(AsyncResource):
     async def fetch(self) -> Account:
         return Account.model_validate(await self._t.request("GET", self._self_path()))
 
-    async def rotate_key(self) -> AccountWithKey:
+    async def rotate_key(self, *, idempotency_key: str | None = None) -> AccountWithKey:
         """Rotate the account's API key (see the sync counterpart)."""
-        return AccountWithKey.model_validate(await self._t.request("POST", self._path("RotateKey")))
+        return AccountWithKey.model_validate(
+            await self._t.request(
+                "POST",
+                self._path("RotateKey"),
+                headers=idempotency_headers(idempotency_key),
+            )
+        )
 
     async def update(
         self,
@@ -185,6 +198,7 @@ class AccountsAsyncResource(AsyncResource):
         aws_secret_access_key: str | None = None,
         aws_kms_key_id: str | None = None,
         allow_cidr: Sequence[str] | None = None,
+        idempotency_key: str | None = None,
     ) -> Account:
         return Account.model_validate(
             await self._t.request(
@@ -212,6 +226,7 @@ class AccountsAsyncResource(AsyncResource):
                     aws_kms_key_id=aws_kms_key_id,
                     allow_cidr=allow_cidr,
                 ),
+                headers=idempotency_headers(idempotency_key),
             )
         )
 

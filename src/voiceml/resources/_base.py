@@ -33,6 +33,13 @@ def path(*parts: str | int) -> str:
     return "/" + "/".join(seg(p) for p in parts)
 
 
+def idempotency_headers(idempotency_key: str | None) -> dict[str, str] | None:
+    """Render the optional canonical ``Idempotency-Key`` request header."""
+    if idempotency_key is not None and not idempotency_key:
+        raise ValueError("Idempotency-Key must not be empty")
+    return {"Idempotency-Key": idempotency_key} if idempotency_key is not None else None
+
+
 def account_path(acct: str, *parts: str | int, suffix: str = ".json") -> str:
     """Build ``/2010-04-01/Accounts/{acct}/<parts…>{suffix}``.
 

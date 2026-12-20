@@ -19,7 +19,7 @@ from ..models import (
     UpdateIncomingPhoneNumberRequest,
 )
 from ..models.incoming_phone_numbers import HttpMethod, IncomingPhoneNumberOrigin
-from ._base import AsyncResource, Resource
+from ._base import AsyncResource, Resource, idempotency_headers
 
 
 def _list_params(
@@ -124,9 +124,16 @@ class IncomingPhoneNumbersResource(Resource):
             self._t.request("GET", self._path(*parts), params=params)
         )
 
-    def _create_typed(self, kind: str, form: dict[str, object]) -> IncomingPhoneNumber:
+    def _create_typed(
+        self, kind: str, form: dict[str, object], *, idempotency_key: str | None = None
+    ) -> IncomingPhoneNumber:
         return IncomingPhoneNumber.model_validate(
-            self._t.request("POST", self._path("IncomingPhoneNumbers", kind), data=form)
+            self._t.request(
+                "POST",
+                self._path("IncomingPhoneNumbers", kind),
+                data=form,
+                headers=idempotency_headers(idempotency_key),
+            )
         )
 
     def list(
@@ -189,6 +196,7 @@ class IncomingPhoneNumbersResource(Resource):
         voice_application_sid: str | None = None,
         status_callback: str | None = None,
         status_callback_method: HttpMethod | None = None,
+        idempotency_key: str | None = None,
     ) -> IncomingPhoneNumber:
         return IncomingPhoneNumber.model_validate(
             self._t.request(
@@ -209,6 +217,7 @@ class IncomingPhoneNumbersResource(Resource):
                     status_callback=status_callback,
                     status_callback_method=status_callback_method,
                 ),
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
@@ -233,6 +242,7 @@ class IncomingPhoneNumbersResource(Resource):
         voice_application_sid: str | None = None,
         status_callback: str | None = None,
         status_callback_method: HttpMethod | None = None,
+        idempotency_key: str | None = None,
     ) -> IncomingPhoneNumber:
         return IncomingPhoneNumber.model_validate(
             self._t.request(
@@ -252,6 +262,7 @@ class IncomingPhoneNumbersResource(Resource):
                     status_callback=status_callback,
                     status_callback_method=status_callback_method,
                 ),
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
@@ -288,12 +299,14 @@ class IncomingPhoneNumbersResource(Resource):
         phone_number: str,
         voice_url: str | None = None,
         voice_method: HttpMethod | None = None,
+        idempotency_key: str | None = None,
     ) -> IncomingPhoneNumber:
         return self._create_typed(
             "Local",
             _typed_create_form(
                 phone_number=phone_number, voice_url=voice_url, voice_method=voice_method
             ),
+            idempotency_key=idempotency_key,
         )
 
     def list_mobile(
@@ -326,12 +339,14 @@ class IncomingPhoneNumbersResource(Resource):
         phone_number: str,
         voice_url: str | None = None,
         voice_method: HttpMethod | None = None,
+        idempotency_key: str | None = None,
     ) -> IncomingPhoneNumber:
         return self._create_typed(
             "Mobile",
             _typed_create_form(
                 phone_number=phone_number, voice_url=voice_url, voice_method=voice_method
             ),
+            idempotency_key=idempotency_key,
         )
 
     def list_toll_free(
@@ -364,12 +379,14 @@ class IncomingPhoneNumbersResource(Resource):
         phone_number: str,
         voice_url: str | None = None,
         voice_method: HttpMethod | None = None,
+        idempotency_key: str | None = None,
     ) -> IncomingPhoneNumber:
         return self._create_typed(
             "TollFree",
             _typed_create_form(
                 phone_number=phone_number, voice_url=voice_url, voice_method=voice_method
             ),
+            idempotency_key=idempotency_key,
         )
 
 
@@ -382,9 +399,16 @@ class IncomingPhoneNumbersAsyncResource(AsyncResource):
             await self._t.request("GET", self._path(*parts), params=params)
         )
 
-    async def _create_typed(self, kind: str, form: dict[str, object]) -> IncomingPhoneNumber:
+    async def _create_typed(
+        self, kind: str, form: dict[str, object], *, idempotency_key: str | None = None
+    ) -> IncomingPhoneNumber:
         return IncomingPhoneNumber.model_validate(
-            await self._t.request("POST", self._path("IncomingPhoneNumbers", kind), data=form)
+            await self._t.request(
+                "POST",
+                self._path("IncomingPhoneNumbers", kind),
+                data=form,
+                headers=idempotency_headers(idempotency_key),
+            )
         )
 
     async def list(
@@ -447,6 +471,7 @@ class IncomingPhoneNumbersAsyncResource(AsyncResource):
         voice_application_sid: str | None = None,
         status_callback: str | None = None,
         status_callback_method: HttpMethod | None = None,
+        idempotency_key: str | None = None,
     ) -> IncomingPhoneNumber:
         return IncomingPhoneNumber.model_validate(
             await self._t.request(
@@ -467,6 +492,7 @@ class IncomingPhoneNumbersAsyncResource(AsyncResource):
                     status_callback=status_callback,
                     status_callback_method=status_callback_method,
                 ),
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
@@ -491,6 +517,7 @@ class IncomingPhoneNumbersAsyncResource(AsyncResource):
         voice_application_sid: str | None = None,
         status_callback: str | None = None,
         status_callback_method: HttpMethod | None = None,
+        idempotency_key: str | None = None,
     ) -> IncomingPhoneNumber:
         return IncomingPhoneNumber.model_validate(
             await self._t.request(
@@ -510,6 +537,7 @@ class IncomingPhoneNumbersAsyncResource(AsyncResource):
                     status_callback=status_callback,
                     status_callback_method=status_callback_method,
                 ),
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
@@ -546,12 +574,14 @@ class IncomingPhoneNumbersAsyncResource(AsyncResource):
         phone_number: str,
         voice_url: str | None = None,
         voice_method: HttpMethod | None = None,
+        idempotency_key: str | None = None,
     ) -> IncomingPhoneNumber:
         return await self._create_typed(
             "Local",
             _typed_create_form(
                 phone_number=phone_number, voice_url=voice_url, voice_method=voice_method
             ),
+            idempotency_key=idempotency_key,
         )
 
     async def list_mobile(
@@ -584,12 +614,14 @@ class IncomingPhoneNumbersAsyncResource(AsyncResource):
         phone_number: str,
         voice_url: str | None = None,
         voice_method: HttpMethod | None = None,
+        idempotency_key: str | None = None,
     ) -> IncomingPhoneNumber:
         return await self._create_typed(
             "Mobile",
             _typed_create_form(
                 phone_number=phone_number, voice_url=voice_url, voice_method=voice_method
             ),
+            idempotency_key=idempotency_key,
         )
 
     async def list_toll_free(
@@ -622,10 +654,12 @@ class IncomingPhoneNumbersAsyncResource(AsyncResource):
         phone_number: str,
         voice_url: str | None = None,
         voice_method: HttpMethod | None = None,
+        idempotency_key: str | None = None,
     ) -> IncomingPhoneNumber:
         return await self._create_typed(
             "TollFree",
             _typed_create_form(
                 phone_number=phone_number, voice_url=voice_url, voice_method=voice_method
             ),
+            idempotency_key=idempotency_key,
         )

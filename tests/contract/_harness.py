@@ -66,6 +66,8 @@ class Op:
     template_params: int
     query: dict[str, dict[str, Any]]
     required_query: set[str]
+    header_params: dict[str, dict[str, Any]]
+    required_headers: set[str]
     bodies: list[BodySpec]
     body_required: bool
     success_status: int
@@ -184,6 +186,12 @@ def build_ops() -> tuple[Op, ...]:
             params = path_params + [resolve(p) for p in op.get("parameters", [])]
             query = {p["name"]: resolve(p.get("schema", {})) for p in params if p["in"] == "query"}
             required_query = {p["name"] for p in params if p["in"] == "query" and p.get("required")}
+            header_params = {
+                p["name"]: resolve(p.get("schema", {})) for p in params if p["in"] == "header"
+            }
+            required_headers = {
+                p["name"] for p in params if p["in"] == "header" and p.get("required")
+            }
             bodies: list[BodySpec] = []
             body_required = False
             rb = op.get("requestBody")
@@ -227,6 +235,8 @@ def build_ops() -> tuple[Op, ...]:
                     template_params=path.count("{"),
                     query=query,
                     required_query=required_query,
+                    header_params=header_params,
+                    required_headers=required_headers,
                     bodies=bodies,
                     body_required=body_required,
                     success_status=success_status,
@@ -502,6 +512,7 @@ class Observed:
     op: Op
     query_keys: list[str]
     body_keys: list[str]
+    header_keys: list[str]
     content_type: str
 
 
@@ -520,6 +531,10 @@ def check_request(request: httpx.Request) -> tuple[Observed | None, list[str]]:
     has_auth = "authorization" in request.headers
     if has_auth != op.auth:
         issues.append(f"auth header present={has_auth} but spec security requires {op.auth}")
+    header_keys = [name for name in op.header_params if name.lower() in request.headers]
+    missing_headers = sorted(op.required_headers - set(header_keys))
+    if missing_headers:
+        issues.append(f"missing required headers {missing_headers}")
     query_keys = parse_keys(request.url.query.decode())
     unknown_q = sorted({k for k in query_keys if k not in op.query})
     if unknown_q:
@@ -533,7 +548,8 @@ def check_request(request: httpx.Request) -> tuple[Observed | None, list[str]]:
     body_keys: list[str] = []
     ctype = request.headers.get("content-type", "").split(";")[0].strip()
     content = request.content
-    if content:
+    has_body = bool(content) or "content-type" in request.headers
+    if has_body:
         spec_body = next((b for b in op.bodies if b.content_type == ctype), None)
         if spec_body is None:
             issues.append(
@@ -555,9 +571,9 @@ def check_request(request: httpx.Request) -> tuple[Observed | None, list[str]]:
                 prop = merge_schema(spec_body.props.get(key, {}))
                 if base_type(prop) != "array":
                     issues.append(f"repeated non-array body prop {key}")
-    elif op.body_required and any(b.required for b in op.bodies):
+    elif op.body_required:
         issues.append("spec requires a request body but none was sent")
-    return Observed(op, query_keys, body_keys, ctype), issues
+    return Observed(op, query_keys, body_keys, header_keys, ctype), issues
 
 
 # ---------------------------------------------------------------------------
@@ -652,6 +668,7 @@ class Report:
     covered: dict[str, list[str]] = field(default_factory=dict)
     issues: list[str] = field(default_factory=list)
     sent_keys: dict[str, set[str]] = field(default_factory=dict)
+    sent_headers: dict[str, set[str]] = field(default_factory=dict)
     list_products: list[tuple[str, str, str]] = field(default_factory=list)
 
 
@@ -706,6 +723,9 @@ def exercise(which: Literal["sync", "async"]) -> Report:
                 if full:
                     report.sent_keys.setdefault(observed.op.op_id, set()).update(
                         observed.query_keys + observed.body_keys
+                    )
+                    report.sent_headers.setdefault(observed.op.op_id, set()).update(
+                        observed.header_keys
                     )
                 if isinstance(result, ListResponse):
                     report.list_products.append(

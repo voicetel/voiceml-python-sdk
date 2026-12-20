@@ -18,7 +18,7 @@ from ..models import (
     UpdateMessageStatus,
 )
 from ..models.messages import HttpMethod, MessageFeedbackOutcome, ScheduleType
-from ._base import AsyncResource, Resource
+from ._base import AsyncResource, Resource, idempotency_headers
 
 
 def _list_params(
@@ -114,6 +114,7 @@ class MessagesResource(Resource):
         status_callback_method: HttpMethod | None = None,
         send_at: datetime | None = None,
         schedule_type: ScheduleType | None = None,
+        idempotency_key: str | None = None,
     ) -> Message:
         """Send an SMS (``body``) or MMS (``media_url``, optionally with ``body``).
 
@@ -140,6 +141,7 @@ class MessagesResource(Resource):
                     send_at=send_at,
                     schedule_type=schedule_type,
                 ),
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
@@ -209,6 +211,7 @@ class MessagesResource(Resource):
         *,
         body: str | None = None,
         status: UpdateMessageStatus | None = None,
+        idempotency_key: str | None = None,
     ) -> Message:
         """Mutate an existing Message — redact with ``body=""`` or cancel a scheduled
         send with ``status="canceled"``."""
@@ -217,6 +220,7 @@ class MessagesResource(Resource):
                 "POST",
                 self._path("Messages", message_sid),
                 data=_build_update_form(body=body, status=status),
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
@@ -225,7 +229,11 @@ class MessagesResource(Resource):
         self._t.request("DELETE", self._path("Messages", message_sid))
 
     def create_feedback(
-        self, message_sid: str, *, outcome: MessageFeedbackOutcome | None = None
+        self,
+        message_sid: str,
+        *,
+        outcome: MessageFeedbackOutcome | None = None,
+        idempotency_key: str | None = None,
     ) -> MessageFeedback:
         """Submit delivery feedback for a Message.
 
@@ -235,7 +243,12 @@ class MessagesResource(Resource):
         """
         body = CreateMessageFeedbackRequest(outcome=outcome).to_form()
         return MessageFeedback.model_validate(
-            self._t.request("POST", self._path("Messages", message_sid, "Feedback"), data=body)
+            self._t.request(
+                "POST",
+                self._path("Messages", message_sid, "Feedback"),
+                data=body,
+                headers=idempotency_headers(idempotency_key),
+            )
         )
 
     # --- Media ---
@@ -294,6 +307,7 @@ class MessagesAsyncResource(AsyncResource):
         status_callback_method: HttpMethod | None = None,
         send_at: datetime | None = None,
         schedule_type: ScheduleType | None = None,
+        idempotency_key: str | None = None,
     ) -> Message:
         return Message.model_validate(
             await self._t.request(
@@ -311,6 +325,7 @@ class MessagesAsyncResource(AsyncResource):
                     send_at=send_at,
                     schedule_type=schedule_type,
                 ),
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
@@ -376,12 +391,14 @@ class MessagesAsyncResource(AsyncResource):
         *,
         body: str | None = None,
         status: UpdateMessageStatus | None = None,
+        idempotency_key: str | None = None,
     ) -> Message:
         return Message.model_validate(
             await self._t.request(
                 "POST",
                 self._path("Messages", message_sid),
                 data=_build_update_form(body=body, status=status),
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
@@ -389,13 +406,20 @@ class MessagesAsyncResource(AsyncResource):
         await self._t.request("DELETE", self._path("Messages", message_sid))
 
     async def create_feedback(
-        self, message_sid: str, *, outcome: MessageFeedbackOutcome | None = None
+        self,
+        message_sid: str,
+        *,
+        outcome: MessageFeedbackOutcome | None = None,
+        idempotency_key: str | None = None,
     ) -> MessageFeedback:
         """Submit delivery feedback for a Message (see the sync counterpart)."""
         body = CreateMessageFeedbackRequest(outcome=outcome).to_form()
         return MessageFeedback.model_validate(
             await self._t.request(
-                "POST", self._path("Messages", message_sid, "Feedback"), data=body
+                "POST",
+                self._path("Messages", message_sid, "Feedback"),
+                data=body,
+                headers=idempotency_headers(idempotency_key),
             )
         )
 

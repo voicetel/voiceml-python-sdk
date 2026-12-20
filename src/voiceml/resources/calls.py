@@ -44,7 +44,7 @@ from ..models.payments import (
     PaymentSessionStatus,
     PaymentTokenType,
 )
-from ._base import AsyncResource, Resource
+from ._base import AsyncResource, Resource, idempotency_headers
 
 DateTimeFilter = str | datetime
 NotificationLog = Literal[0, 1]
@@ -266,18 +266,30 @@ class CallsResource(Resource):
             )
         )
 
-    def create(self, body: CreateCallRequest) -> Call:
+    def create(self, body: CreateCallRequest, *, idempotency_key: str | None = None) -> Call:
         """Originate a call. Never retried on 5xx or read timeouts (see README)."""
         return Call.model_validate(
-            self._t.request("POST", self._path("Calls"), data=body.to_form())
+            self._t.request(
+                "POST",
+                self._path("Calls"),
+                data=body.to_form(),
+                headers=idempotency_headers(idempotency_key),
+            )
         )
 
     def get(self, call_sid: str) -> Call:
         return Call.model_validate(self._t.request("GET", self._path("Calls", call_sid)))
 
-    def update(self, call_sid: str, body: UpdateCallRequest) -> Call:
+    def update(
+        self, call_sid: str, body: UpdateCallRequest, *, idempotency_key: str | None = None
+    ) -> Call:
         return Call.model_validate(
-            self._t.request("POST", self._path("Calls", call_sid), data=body.to_form())
+            self._t.request(
+                "POST",
+                self._path("Calls", call_sid),
+                data=body.to_form(),
+                headers=idempotency_headers(idempotency_key),
+            )
         )
 
     def delete(self, call_sid: str) -> None:
@@ -312,13 +324,18 @@ class CallsResource(Resource):
         )
 
     def start_recording(
-        self, call_sid: str, body: StartRecordingRequest | None = None
+        self,
+        call_sid: str,
+        body: StartRecordingRequest | None = None,
+        *,
+        idempotency_key: str | None = None,
     ) -> Recording:
         return Recording.model_validate(
             self._t.request(
                 "POST",
                 self._path("Calls", call_sid, "Recordings"),
                 data=body.to_form() if body else None,
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
@@ -328,7 +345,12 @@ class CallsResource(Resource):
         )
 
     def update_recording(
-        self, call_sid: str, recording_sid: str, body: UpdateRecordingRequest
+        self,
+        call_sid: str,
+        recording_sid: str,
+        body: UpdateRecordingRequest,
+        *,
+        idempotency_key: str | None = None,
     ) -> Recording:
         """Stop / pause / resume a call recording.
 
@@ -340,6 +362,7 @@ class CallsResource(Resource):
                 "POST",
                 self._path("Calls", call_sid, "Recordings", recording_sid),
                 data=body.to_form(),
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
@@ -348,13 +371,25 @@ class CallsResource(Resource):
 
     # --- Streams / SIPREC / Transcriptions (start + stop only) ---
 
-    def start_stream(self, call_sid: str, body: StartStreamRequest) -> Stream:
+    def start_stream(
+        self, call_sid: str, body: StartStreamRequest, *, idempotency_key: str | None = None
+    ) -> Stream:
         return Stream.model_validate(
-            self._t.request("POST", self._path("Calls", call_sid, "Streams"), data=body.to_form())
+            self._t.request(
+                "POST",
+                self._path("Calls", call_sid, "Streams"),
+                data=body.to_form(),
+                headers=idempotency_headers(idempotency_key),
+            )
         )
 
     def stop_stream(
-        self, call_sid: str, stream_sid: str, body: StopStreamRequest | None = None
+        self,
+        call_sid: str,
+        stream_sid: str,
+        body: StopStreamRequest | None = None,
+        *,
+        idempotency_key: str | None = None,
     ) -> Stream:
         payload = (body or StopStreamRequest(status="stopped")).to_form()
         return Stream.model_validate(
@@ -362,36 +397,57 @@ class CallsResource(Resource):
                 "POST",
                 self._path("Calls", call_sid, "Streams", stream_sid),
                 data=payload,
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
-    def start_siprec(self, call_sid: str, body: StartSiprecRequest | None = None) -> SiprecSession:
+    def start_siprec(
+        self,
+        call_sid: str,
+        body: StartSiprecRequest | None = None,
+        *,
+        idempotency_key: str | None = None,
+    ) -> SiprecSession:
         return SiprecSession.model_validate(
             self._t.request(
                 "POST",
                 self._path("Calls", call_sid, "Siprec"),
                 data=body.to_form() if body else None,
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
     def stop_siprec(
-        self, call_sid: str, siprec_sid: str, body: StopSiprecRequest | None = None
+        self,
+        call_sid: str,
+        siprec_sid: str,
+        body: StopSiprecRequest | None = None,
+        *,
+        idempotency_key: str | None = None,
     ) -> SiprecSession:
         payload = (body or StopSiprecRequest(status="stopped")).to_form()
         return SiprecSession.model_validate(
             self._t.request(
-                "POST", self._path("Calls", call_sid, "Siprec", siprec_sid), data=payload
+                "POST",
+                self._path("Calls", call_sid, "Siprec", siprec_sid),
+                data=payload,
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
     def start_transcription(
-        self, call_sid: str, body: StartTranscriptionRequest | None = None
+        self,
+        call_sid: str,
+        body: StartTranscriptionRequest | None = None,
+        *,
+        idempotency_key: str | None = None,
     ) -> CallTranscription:
         return CallTranscription.model_validate(
             self._t.request(
                 "POST",
                 self._path("Calls", call_sid, "Transcriptions"),
                 data=body.to_form() if body else None,
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
@@ -400,6 +456,8 @@ class CallsResource(Resource):
         call_sid: str,
         transcription_sid: str,
         body: StopTranscriptionRequest | None = None,
+        *,
+        idempotency_key: str | None = None,
     ) -> CallTranscription:
         payload = (body or StopTranscriptionRequest(status="stopped")).to_form()
         return CallTranscription.model_validate(
@@ -407,6 +465,7 @@ class CallsResource(Resource):
                 "POST",
                 self._path("Calls", call_sid, "Transcriptions", transcription_sid),
                 data=payload,
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
@@ -464,14 +523,24 @@ class CallsResource(Resource):
     # --- UserDefinedMessages ---
 
     def send_user_defined_message(
-        self, call_sid: str, *, content: str, idempotency_key: str | None = None
+        self,
+        call_sid: str,
+        *,
+        content: str,
+        idempotency_key: str | None = None,
+        idempotency_header: str | None = None,
     ) -> UserDefinedMessage:
         """Send a user-defined message to the Voice SDK client on a live call."""
         body = CreateUserDefinedMessageRequest(
             content=content, idempotency_key=idempotency_key
         ).to_form()
         return UserDefinedMessage.model_validate(
-            self._t.request("POST", self._path("Calls", call_sid, "UserDefinedMessages"), data=body)
+            self._t.request(
+                "POST",
+                self._path("Calls", call_sid, "UserDefinedMessages"),
+                data=body,
+                headers=idempotency_headers(idempotency_header),
+            )
         )
 
     def create_user_defined_message_subscription(
@@ -487,15 +556,12 @@ class CallsResource(Resource):
         body = CreateUserDefinedMessageSubscriptionRequest(
             callback=callback, method=method, idempotency_key=idempotency_key
         ).to_form()
-        headers = (
-            {"Idempotency-Key": idempotency_header} if idempotency_header is not None else None
-        )
         return UserDefinedMessageSubscription.model_validate(
             self._t.request(
                 "POST",
                 self._path("Calls", call_sid, "UserDefinedMessageSubscriptions"),
                 data=body,
-                headers=headers,
+                headers=idempotency_headers(idempotency_header),
             )
         )
 
@@ -529,6 +595,7 @@ class CallsResource(Resource):
         valid_card_types: str | None = None,
         require_matching_inputs: str | None = None,
         confirmation: bool | None = None,
+        idempotency_header: str | None = None,
     ) -> CallPayment:
         """Begin a ``<Pay>`` session on the live call.
 
@@ -560,6 +627,7 @@ class CallsResource(Resource):
                     require_matching_inputs=require_matching_inputs,
                     confirmation=confirmation,
                 ),
+                headers=idempotency_headers(idempotency_header),
             )
         )
 
@@ -572,6 +640,7 @@ class CallsResource(Resource):
         status_callback: str,
         capture: PaymentCapture | None = None,
         status: PaymentSessionStatus | None = None,
+        idempotency_header: str | None = None,
     ) -> CallPayment:
         """Advance or terminate an existing Pay session.
 
@@ -589,6 +658,7 @@ class CallsResource(Resource):
                     capture=capture,
                     status=status,
                 ),
+                headers=idempotency_headers(idempotency_header),
             )
         )
 
@@ -667,17 +737,29 @@ class CallsAsyncResource(AsyncResource):
         async for item in self._paginate(first):
             yield item
 
-    async def create(self, body: CreateCallRequest) -> Call:
+    async def create(self, body: CreateCallRequest, *, idempotency_key: str | None = None) -> Call:
         return Call.model_validate(
-            await self._t.request("POST", self._path("Calls"), data=body.to_form())
+            await self._t.request(
+                "POST",
+                self._path("Calls"),
+                data=body.to_form(),
+                headers=idempotency_headers(idempotency_key),
+            )
         )
 
     async def get(self, call_sid: str) -> Call:
         return Call.model_validate(await self._t.request("GET", self._path("Calls", call_sid)))
 
-    async def update(self, call_sid: str, body: UpdateCallRequest) -> Call:
+    async def update(
+        self, call_sid: str, body: UpdateCallRequest, *, idempotency_key: str | None = None
+    ) -> Call:
         return Call.model_validate(
-            await self._t.request("POST", self._path("Calls", call_sid), data=body.to_form())
+            await self._t.request(
+                "POST",
+                self._path("Calls", call_sid),
+                data=body.to_form(),
+                headers=idempotency_headers(idempotency_key),
+            )
         )
 
     async def delete(self, call_sid: str) -> None:
@@ -710,13 +792,18 @@ class CallsAsyncResource(AsyncResource):
         )
 
     async def start_recording(
-        self, call_sid: str, body: StartRecordingRequest | None = None
+        self,
+        call_sid: str,
+        body: StartRecordingRequest | None = None,
+        *,
+        idempotency_key: str | None = None,
     ) -> Recording:
         return Recording.model_validate(
             await self._t.request(
                 "POST",
                 self._path("Calls", call_sid, "Recordings"),
                 data=body.to_form() if body else None,
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
@@ -726,28 +813,44 @@ class CallsAsyncResource(AsyncResource):
         )
 
     async def update_recording(
-        self, call_sid: str, recording_sid: str, body: UpdateRecordingRequest
+        self,
+        call_sid: str,
+        recording_sid: str,
+        body: UpdateRecordingRequest,
+        *,
+        idempotency_key: str | None = None,
     ) -> Recording:
         return Recording.model_validate(
             await self._t.request(
                 "POST",
                 self._path("Calls", call_sid, "Recordings", recording_sid),
                 data=body.to_form(),
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
     async def delete_recording(self, call_sid: str, recording_sid: str) -> None:
         await self._t.request("DELETE", self._path("Calls", call_sid, "Recordings", recording_sid))
 
-    async def start_stream(self, call_sid: str, body: StartStreamRequest) -> Stream:
+    async def start_stream(
+        self, call_sid: str, body: StartStreamRequest, *, idempotency_key: str | None = None
+    ) -> Stream:
         return Stream.model_validate(
             await self._t.request(
-                "POST", self._path("Calls", call_sid, "Streams"), data=body.to_form()
+                "POST",
+                self._path("Calls", call_sid, "Streams"),
+                data=body.to_form(),
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
     async def stop_stream(
-        self, call_sid: str, stream_sid: str, body: StopStreamRequest | None = None
+        self,
+        call_sid: str,
+        stream_sid: str,
+        body: StopStreamRequest | None = None,
+        *,
+        idempotency_key: str | None = None,
     ) -> Stream:
         payload = (body or StopStreamRequest(status="stopped")).to_form()
         return Stream.model_validate(
@@ -755,38 +858,57 @@ class CallsAsyncResource(AsyncResource):
                 "POST",
                 self._path("Calls", call_sid, "Streams", stream_sid),
                 data=payload,
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
     async def start_siprec(
-        self, call_sid: str, body: StartSiprecRequest | None = None
+        self,
+        call_sid: str,
+        body: StartSiprecRequest | None = None,
+        *,
+        idempotency_key: str | None = None,
     ) -> SiprecSession:
         return SiprecSession.model_validate(
             await self._t.request(
                 "POST",
                 self._path("Calls", call_sid, "Siprec"),
                 data=body.to_form() if body else None,
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
     async def stop_siprec(
-        self, call_sid: str, siprec_sid: str, body: StopSiprecRequest | None = None
+        self,
+        call_sid: str,
+        siprec_sid: str,
+        body: StopSiprecRequest | None = None,
+        *,
+        idempotency_key: str | None = None,
     ) -> SiprecSession:
         payload = (body or StopSiprecRequest(status="stopped")).to_form()
         return SiprecSession.model_validate(
             await self._t.request(
-                "POST", self._path("Calls", call_sid, "Siprec", siprec_sid), data=payload
+                "POST",
+                self._path("Calls", call_sid, "Siprec", siprec_sid),
+                data=payload,
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
     async def start_transcription(
-        self, call_sid: str, body: StartTranscriptionRequest | None = None
+        self,
+        call_sid: str,
+        body: StartTranscriptionRequest | None = None,
+        *,
+        idempotency_key: str | None = None,
     ) -> CallTranscription:
         return CallTranscription.model_validate(
             await self._t.request(
                 "POST",
                 self._path("Calls", call_sid, "Transcriptions"),
                 data=body.to_form() if body else None,
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
@@ -795,6 +917,8 @@ class CallsAsyncResource(AsyncResource):
         call_sid: str,
         transcription_sid: str,
         body: StopTranscriptionRequest | None = None,
+        *,
+        idempotency_key: str | None = None,
     ) -> CallTranscription:
         payload = (body or StopTranscriptionRequest(status="stopped")).to_form()
         return CallTranscription.model_validate(
@@ -802,6 +926,7 @@ class CallsAsyncResource(AsyncResource):
                 "POST",
                 self._path("Calls", call_sid, "Transcriptions", transcription_sid),
                 data=payload,
+                headers=idempotency_headers(idempotency_key),
             )
         )
 
@@ -857,14 +982,22 @@ class CallsAsyncResource(AsyncResource):
         )
 
     async def send_user_defined_message(
-        self, call_sid: str, *, content: str, idempotency_key: str | None = None
+        self,
+        call_sid: str,
+        *,
+        content: str,
+        idempotency_key: str | None = None,
+        idempotency_header: str | None = None,
     ) -> UserDefinedMessage:
         body = CreateUserDefinedMessageRequest(
             content=content, idempotency_key=idempotency_key
         ).to_form()
         return UserDefinedMessage.model_validate(
             await self._t.request(
-                "POST", self._path("Calls", call_sid, "UserDefinedMessages"), data=body
+                "POST",
+                self._path("Calls", call_sid, "UserDefinedMessages"),
+                data=body,
+                headers=idempotency_headers(idempotency_header),
             )
         )
 
@@ -880,15 +1013,12 @@ class CallsAsyncResource(AsyncResource):
         body = CreateUserDefinedMessageSubscriptionRequest(
             callback=callback, method=method, idempotency_key=idempotency_key
         ).to_form()
-        headers = (
-            {"Idempotency-Key": idempotency_header} if idempotency_header is not None else None
-        )
         return UserDefinedMessageSubscription.model_validate(
             await self._t.request(
                 "POST",
                 self._path("Calls", call_sid, "UserDefinedMessageSubscriptions"),
                 data=body,
-                headers=headers,
+                headers=idempotency_headers(idempotency_header),
             )
         )
 
@@ -920,6 +1050,7 @@ class CallsAsyncResource(AsyncResource):
         valid_card_types: str | None = None,
         require_matching_inputs: str | None = None,
         confirmation: bool | None = None,
+        idempotency_header: str | None = None,
     ) -> CallPayment:
         return CallPayment.model_validate(
             await self._t.request(
@@ -945,6 +1076,7 @@ class CallsAsyncResource(AsyncResource):
                     require_matching_inputs=require_matching_inputs,
                     confirmation=confirmation,
                 ),
+                headers=idempotency_headers(idempotency_header),
             )
         )
 
@@ -957,6 +1089,7 @@ class CallsAsyncResource(AsyncResource):
         status_callback: str,
         capture: PaymentCapture | None = None,
         status: PaymentSessionStatus | None = None,
+        idempotency_header: str | None = None,
     ) -> CallPayment:
         return CallPayment.model_validate(
             await self._t.request(
@@ -968,5 +1101,6 @@ class CallsAsyncResource(AsyncResource):
                     capture=capture,
                     status=status,
                 ),
+                headers=idempotency_headers(idempotency_header),
             )
         )
