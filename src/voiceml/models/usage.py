@@ -31,7 +31,7 @@ class UsageRecord(_Base):
     account_sid: str | None = None
     api_version: str | None = None
     as_of: str | None = None
-    category: UsageCategory | str | None = None
+    category: str | None = None
     count: str | None = None
     count_unit: str | None = None
     description: str | None = None
