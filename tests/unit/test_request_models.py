@@ -53,6 +53,7 @@ MESSAGE_JSON = {
     "account_sid": ACCOUNT_SID,
     "api_version": "2010-04-01",
     "to": "+14155550100",
+    "from": "+14155550101",
     "body": "",
     "status": "queued",
     "num_segments": "1",

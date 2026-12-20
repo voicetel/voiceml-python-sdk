@@ -354,7 +354,7 @@ def test_calls_start_payment_path_and_form(httpx_mock: HTTPXMock):
 
 
 def test_calls_start_payment_omits_unset_fields(httpx_mock: HTTPXMock):
-    """Only the fields the caller passed must hit the wire."""
+    """Required fields are sent and only optional fields the caller passed are added."""
     call_sid = "CA" + "b" * 32
     httpx_mock.add_response(
         method="POST",
@@ -363,10 +363,21 @@ def test_calls_start_payment_omits_unset_fields(httpx_mock: HTTPXMock):
         status_code=201,
     )
     with Client(account_sid=ACCOUNT_SID, api_key=API_KEY) as c:
-        c.calls.start_payment(call_sid, charge_amount="1.00", currency="USD")
+        c.calls.start_payment(
+            call_sid,
+            idempotency_key="start-1",
+            status_callback="https://example.com/pay-status",
+            charge_amount="1.00",
+            currency="USD",
+        )
     sent = httpx_mock.get_request()
     parsed = _form_body(sent.content)
-    assert parsed == {"ChargeAmount": ["1.00"], "Currency": ["USD"]}
+    assert parsed == {
+        "IdempotencyKey": ["start-1"],
+        "StatusCallback": ["https://example.com/pay-status"],
+        "ChargeAmount": ["1.00"],
+        "Currency": ["USD"],
+    }
 
 
 def test_calls_update_payment_status_complete(httpx_mock: HTTPXMock):
@@ -381,12 +392,22 @@ def test_calls_update_payment_status_complete(httpx_mock: HTTPXMock):
         json=_payment_payload(payment_sid, call_sid),
     )
     with Client(account_sid=ACCOUNT_SID, api_key=API_KEY) as c:
-        payment = c.calls.update_payment(call_sid, payment_sid, status="complete")
+        payment = c.calls.update_payment(
+            call_sid,
+            payment_sid,
+            idempotency_key="complete-1",
+            status_callback="https://example.com/pay-status",
+            status="complete",
+        )
     assert payment.sid == payment_sid
     sent = httpx_mock.get_request()
     assert sent.url.path == expected_path
     parsed = _form_body(sent.content)
-    assert parsed == {"Status": ["complete"]}
+    assert parsed == {
+        "IdempotencyKey": ["complete-1"],
+        "StatusCallback": ["https://example.com/pay-status"],
+        "Status": ["complete"],
+    }
 
 
 def test_calls_update_payment_capture_security_code(httpx_mock: HTTPXMock):
@@ -400,10 +421,20 @@ def test_calls_update_payment_capture_security_code(httpx_mock: HTTPXMock):
         json=_payment_payload(payment_sid, call_sid),
     )
     with Client(account_sid=ACCOUNT_SID, api_key=API_KEY) as c:
-        c.calls.update_payment(call_sid, payment_sid, capture="security-code")
+        c.calls.update_payment(
+            call_sid,
+            payment_sid,
+            idempotency_key="capture-1",
+            status_callback="https://example.com/pay-status",
+            capture="security-code",
+        )
     sent = httpx_mock.get_request()
     parsed = _form_body(sent.content)
-    assert parsed == {"Capture": ["security-code"]}
+    assert parsed == {
+        "IdempotencyKey": ["capture-1"],
+        "StatusCallback": ["https://example.com/pay-status"],
+        "Capture": ["security-code"],
+    }
 
 
 def test_calls_update_payment_cancel(httpx_mock: HTTPXMock):
@@ -422,10 +453,15 @@ def test_calls_update_payment_cancel(httpx_mock: HTTPXMock):
             payment_sid,
             status="cancel",
             idempotency_key="cancel-1",
+            status_callback="https://example.com/pay-status",
         )
     sent = httpx_mock.get_request()
     parsed = _form_body(sent.content)
-    assert parsed == {"Status": ["cancel"], "IdempotencyKey": ["cancel-1"]}
+    assert parsed == {
+        "Status": ["cancel"],
+        "IdempotencyKey": ["cancel-1"],
+        "StatusCallback": ["https://example.com/pay-status"],
+    }
 
 
 async def test_calls_start_payment_async(httpx_mock: HTTPXMock):
@@ -437,7 +473,13 @@ async def test_calls_start_payment_async(httpx_mock: HTTPXMock):
         status_code=201,
     )
     async with AsyncClient(account_sid=ACCOUNT_SID, api_key=API_KEY) as c:
-        payment = await c.calls.start_payment(call_sid, charge_amount="2.00", currency="USD")
+        payment = await c.calls.start_payment(
+            call_sid,
+            idempotency_key="async-1",
+            status_callback="https://example.com/pay-status",
+            charge_amount="2.00",
+            currency="USD",
+        )
     assert payment.call_sid == call_sid
 
 
@@ -460,7 +502,14 @@ def test_start_payment_accepts_all_bank_account_types(
         status_code=201,
     )
     with Client(account_sid=ACCOUNT_SID, api_key=API_KEY) as c:
-        c.calls.start_payment(call_sid, bank_account_type=bank_type)
+        c.calls.start_payment(
+            call_sid,
+            idempotency_key="bank-1",
+            status_callback="https://example.com/pay-status",
+            bank_account_type=bank_type,
+        )
     sent = httpx_mock.get_request()
     parsed = _form_body(sent.content)
     assert parsed["BankAccountType"] == [bank_type]
+    assert parsed["IdempotencyKey"] == ["bank-1"]
+    assert parsed["StatusCallback"] == ["https://example.com/pay-status"]

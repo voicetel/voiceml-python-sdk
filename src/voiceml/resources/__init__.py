@@ -25,6 +25,7 @@ from .incoming_phone_numbers import (
     IncomingPhoneNumbersAsyncResource,
     IncomingPhoneNumbersResource,
 )
+from .keys import KeysAsyncResource, KeysResource
 from .messages import MessagesAsyncResource, MessagesResource
 from .messaging_v1 import MessagingV1AsyncResource, MessagingV1Resource
 from .monitor_v1 import (
@@ -65,6 +66,8 @@ __all__ = [
     "ExportsResource",
     "IncomingPhoneNumbersAsyncResource",
     "IncomingPhoneNumbersResource",
+    "KeysAsyncResource",
+    "KeysResource",
     "MessagesAsyncResource",
     "MessagesResource",
     "MessagingV1AsyncResource",

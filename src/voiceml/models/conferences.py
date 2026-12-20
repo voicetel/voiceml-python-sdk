@@ -79,6 +79,8 @@ class UpdateParticipantRequest(_Request):
 
     muted: bool | None = Field(default=None, alias="Muted")
     hold: bool | None = Field(default=None, alias="Hold")
+    coaching: bool | None = Field(default=None, alias="Coaching")
+    call_sid_to_coach: str | None = Field(default=None, alias="CallSidToCoach")
 
 
 class CreateParticipantRequest(_Request):
@@ -86,6 +88,10 @@ class CreateParticipantRequest(_Request):
 
     from_: str = Field(alias="From")
     to: str = Field(alias="To")
+    call_sid_to_coach: str | None = Field(default=None, alias="CallSidToCoach")
+    client_notification_url: str | None = Field(default=None, alias="ClientNotificationUrl")
+    coaching: bool | None = Field(default=None, alias="Coaching")
+    time_limit: int | None = Field(default=None, alias="TimeLimit")
     label: str | None = Field(default=None, alias="Label")
     muted: bool | None = Field(default=None, alias="Muted")
     start_conference_on_enter: bool | None = Field(default=None, alias="StartConferenceOnEnter")

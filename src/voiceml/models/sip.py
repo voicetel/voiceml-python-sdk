@@ -33,7 +33,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from ._base import _Base, _Request
 from .common import Page
@@ -67,6 +67,8 @@ class SipDomain(_Base):
     secure: bool | None = None
     byoc_trunk_sid: str | None = None
     emergency_caller_sid: str | None = None
+    transfer_caller_id: str | None = None
+    transfer_mode: str | None = None
     date_created: str | None = None
     date_updated: str | None = None
     uri: str | None = None
@@ -75,6 +77,23 @@ class SipDomain(_Base):
 
 class SipDomainList(Page[SipDomain]):
     domains: list[SipDomain] = Field(default_factory=list)
+
+
+SipDomainRecordingMode = Literal[
+    "do-not-record",
+    "record-from-ringing",
+    "record-from-answer",
+    "record-from-ringing-dual",
+    "record-from-answer-dual",
+]
+SipDomainRecordingTrim = Literal["trim-silence", "do-not-trim"]
+
+
+class SipDomainRecording(_Base):
+    """Recording policy for a SIP Domain."""
+
+    mode: SipDomainRecordingMode | str
+    trim: SipDomainRecordingTrim | str
 
 
 class SipCredentialList(_Base):
@@ -203,6 +222,10 @@ class SipAuthMappingList(Page[SipDomainMapping]):
 # ---------------------------------------------------------------------------
 
 
+SipDomainTransferCallerId = Literal["from-transferee", "from-transferor"]
+SipDomainTransferMode = Literal["disable-all", "enable-all", "sip-only"]
+
+
 class CreateSipDomainRequest(_Request):
     """Body for ``POST /SIP/Domains.json``. ``DomainName`` is required."""
 
@@ -223,6 +246,10 @@ class CreateSipDomainRequest(_Request):
     emergency_calling_enabled: bool | None = Field(default=None, alias="EmergencyCallingEnabled")
     byoc_trunk_sid: str | None = Field(default=None, alias="ByocTrunkSid")
     emergency_caller_sid: str | None = Field(default=None, alias="EmergencyCallerSid")
+    transfer_caller_id: SipDomainTransferCallerId | None = Field(
+        default=None, alias="TransferCallerId"
+    )
+    transfer_mode: SipDomainTransferMode | None = Field(default=None, alias="TransferMode")
 
 
 class UpdateSipDomainRequest(_Request):
@@ -244,6 +271,23 @@ class UpdateSipDomainRequest(_Request):
     emergency_calling_enabled: bool | None = Field(default=None, alias="EmergencyCallingEnabled")
     byoc_trunk_sid: str | None = Field(default=None, alias="ByocTrunkSid")
     emergency_caller_sid: str | None = Field(default=None, alias="EmergencyCallerSid")
+    transfer_caller_id: SipDomainTransferCallerId | None = Field(
+        default=None, alias="TransferCallerId"
+    )
+    transfer_mode: SipDomainTransferMode | None = Field(default=None, alias="TransferMode")
+
+
+class UpdateSipDomainRecordingRequest(_Request):
+    """Body for ``POST /SIP/Domains/{DomainSid}/Recording``; one field is required."""
+
+    mode: SipDomainRecordingMode | None = Field(default=None, alias="Mode")
+    trim: SipDomainRecordingTrim | None = Field(default=None, alias="Trim")
+
+    @model_validator(mode="after")
+    def _mode_or_trim(self) -> UpdateSipDomainRecordingRequest:
+        if self.mode is None and self.trim is None:
+            raise ValueError("Mode or Trim is required")
+        return self
 
 
 class CreateSipCredentialListRequest(_Request):

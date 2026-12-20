@@ -41,10 +41,14 @@ from voiceml.models import (
     EventsList,
     IncomingPhoneNumber,
     IncomingPhoneNumberList,
+    Key,
+    KeyList,
     Media,
     MediaList,
     Message,
+    MessageFeedback,
     MessageList,
+    NewKey,
     Notification,
     NotificationsList,
     OutgoingCallerId,
@@ -75,6 +79,9 @@ from voiceml.models import (
     SipIpAddressList,
     SiprecSession,
     Stream,
+    UsageRecordList,
+    UserDefinedMessage,
+    UserDefinedMessageSubscription,
     ValidationRequest,
 )
 
@@ -199,6 +206,10 @@ if _index_path() is not None:
 
 
 _OP_TO_MODEL: dict[str, type[BaseModel]] = {
+    "CreateNewKey": NewKey,
+    "FetchKey": Key,
+    "UpdateKey": Key,
+    "ListKey": KeyList,
     "CreateCall": Call,
     "FetchCall": Call,
     "UpdateCall": Call,
@@ -251,6 +262,7 @@ _OP_TO_MODEL: dict[str, type[BaseModel]] = {
     "FetchMessage": Message,
     "UpdateMessage": Message,
     "ListMessage": MessageList,
+    "CreateMessageFeedback": MessageFeedback,
     # Call diagnostics — Events + Notifications expose compat-stub list envelopes.
     "ListCallEvent": EventsList,
     "ListCallNotification": NotificationsList,
@@ -303,7 +315,8 @@ _OP_TO_MODEL: dict[str, type[BaseModel]] = {
     "FetchCallNotification": Notification,
     "FetchNotification": Notification,
     # UserDefinedMessages is a 501 stub on the server; validate the error body shape.
-    "CreateUserDefinedMessage": _RawJsonObject,
+    "CreateUserDefinedMessage": UserDefinedMessage,
+    "CreateUserDefinedMessageSubscription": UserDefinedMessageSubscription,
     "FetchOutgoingCallerId": OutgoingCallerId,
     "ListOutgoingCallerId": OutgoingCallerIdList,
     "UpdateOutgoingCallerId": OutgoingCallerId,
@@ -316,6 +329,16 @@ _OP_TO_MODEL: dict[str, type[BaseModel]] = {
     "ListRecordingTranscription": RecordingTranscriptionList,
     "FetchTranscription": RecordingTranscription,
     "ListTranscription": RecordingTranscriptionList,
+    # Usage Records — all nine time-window variants share one envelope model.
+    "ListUsageRecord": UsageRecordList,
+    "ListUsageRecordAllTime": UsageRecordList,
+    "ListUsageRecordDaily": UsageRecordList,
+    "ListUsageRecordLastMonth": UsageRecordList,
+    "ListUsageRecordMonthly": UsageRecordList,
+    "ListUsageRecordThisMonth": UsageRecordList,
+    "ListUsageRecordToday": UsageRecordList,
+    "ListUsageRecordYearly": UsageRecordList,
+    "ListUsageRecordYesterday": UsageRecordList,
 }
 
 

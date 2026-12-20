@@ -46,27 +46,30 @@ ScheduleType = Literal["fixed"]
 
 
 class Message(_Base):
-    """A Twilio-compatible Message resource."""
+    """A Twilio-compatible Message resource.
 
-    sid: str
-    account_sid: str
-    api_version: str
-    to: str
-    from_: str | None = Field(default=None, alias="from")
-    body: str
+    Fields required by the canonical schema remain required, but most are nullable.
+    """
+
+    sid: str | None
+    account_sid: str | None
+    api_version: str | None
+    to: str | None
+    from_: str | None = Field(alias="from")
+    body: str | None
     status: MessageStatus | str
-    num_segments: str
-    num_media: str
+    num_segments: str | None
+    num_media: str | None
     direction: MessageDirection | str
     price: str | None = None
     price_unit: str | None = None
     error_code: int | None = None
     error_message: str | None = None
     messaging_service_sid: str | None = None
-    date_created: str
-    date_updated: str
+    date_created: str | None
+    date_updated: str | None
     date_sent: str | None = None
-    uri: str
+    uri: str | None
     subresource_uris: dict[str, Any] | None = None
 
 
@@ -126,15 +129,15 @@ class MessageFeedback(_Base):
     """Delivery-quality feedback echoed back on a Message.
 
     VoiceML records the outcome on the response only; there is no separate
-    downstream analytics surface.
+    downstream analytics surface. Required fields other than ``outcome`` are nullable.
     """
 
-    account_sid: str
-    message_sid: str
+    account_sid: str | None
+    message_sid: str | None
     outcome: MessageFeedbackOutcome | str
-    date_created: str
-    date_updated: str
-    uri: str
+    date_created: str | None
+    date_updated: str | None
+    uri: str | None
 
 
 class CreateMessageFeedbackRequest(_Request):

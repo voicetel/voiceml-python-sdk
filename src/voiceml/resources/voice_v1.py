@@ -22,6 +22,7 @@ from ..models import (
     CreateVoiceV1ByocTrunkRequest,
     CreateVoiceV1ConnectionPolicyRequest,
     CreateVoiceV1ConnectionPolicyTargetRequest,
+    CreateVoiceV1DialingPermissionsBulkCountryUpdateRequest,
     CreateVoiceV1IpRecordRequest,
     CreateVoiceV1SourceIpMappingRequest,
     UpdateVoiceV1ByocTrunkRequest,
@@ -36,6 +37,10 @@ from ..models import (
     VoiceV1ConnectionPolicyList,
     VoiceV1ConnectionPolicyTarget,
     VoiceV1ConnectionPolicyTargetList,
+    VoiceV1DialingPermissionsCountry,
+    VoiceV1DialingPermissionsCountryBulkUpdate,
+    VoiceV1DialingPermissionsCountryList,
+    VoiceV1DialingPermissionsHrsPrefixList,
     VoiceV1DialingPermissionsSettings,
     VoiceV1IpRecord,
     VoiceV1IpRecordList,
@@ -48,6 +53,37 @@ from ._base import path
 
 def _page_params(*, page_size: int | None) -> dict[str, object]:
     return {"PageSize": page_size}
+
+
+def _country_list_params(
+    *,
+    iso_code: str | None,
+    continent: str | None,
+    country_code: str | None,
+    low_risk_numbers_enabled: str | None,
+    high_risk_special_numbers_enabled: str | None,
+    high_risk_tollfraud_numbers_enabled: str | None,
+    page_size: int | None,
+    page: int | None,
+    page_token: str | None,
+) -> dict[str, object]:
+    return {
+        "IsoCode": iso_code,
+        "Continent": continent,
+        "CountryCode": country_code,
+        "LowRiskNumbersEnabled": low_risk_numbers_enabled,
+        "HighRiskSpecialNumbersEnabled": high_risk_special_numbers_enabled,
+        "HighRiskTollfraudNumbersEnabled": high_risk_tollfraud_numbers_enabled,
+        "PageSize": page_size,
+        "Page": page,
+        "PageToken": page_token,
+    }
+
+
+def _prefix_list_params(
+    *, page_size: int | None, page: int | None, page_token: str | None
+) -> dict[str, object]:
+    return {"PageSize": page_size, "Page": page, "PageToken": page_token}
 
 
 # ===========================================================================
@@ -384,12 +420,114 @@ class VoiceV1SettingsResource:
         )
 
 
+class _VoiceV1DialingPermissionsHrsPrefixesResource:
+    def __init__(self, transport: Transport, iso_code: str) -> None:
+        self._t = transport
+        self._iso_code = iso_code
+
+    def _root(self) -> str:
+        return path(
+            "v1",
+            "DialingPermissions",
+            "Countries",
+            self._iso_code,
+            "HighRiskSpecialPrefixes",
+        )
+
+    def list(
+        self,
+        *,
+        page_size: int | None = None,
+        page: int | None = None,
+        page_token: str | None = None,
+    ) -> VoiceV1DialingPermissionsHrsPrefixList:
+        return VoiceV1DialingPermissionsHrsPrefixList.model_validate(
+            self._t.request(
+                "GET",
+                self._root(),
+                params=_prefix_list_params(page_size=page_size, page=page, page_token=page_token),
+            )
+        )
+
+
+class VoiceV1DialingPermissionsCountriesResource:
+    def __init__(self, transport: Transport) -> None:
+        self._t = transport
+
+    def list(
+        self,
+        *,
+        iso_code: str | None = None,
+        continent: str | None = None,
+        country_code: str | None = None,
+        low_risk_numbers_enabled: str | None = None,
+        high_risk_special_numbers_enabled: str | None = None,
+        high_risk_tollfraud_numbers_enabled: str | None = None,
+        page_size: int | None = None,
+        page: int | None = None,
+        page_token: str | None = None,
+    ) -> VoiceV1DialingPermissionsCountryList:
+        return VoiceV1DialingPermissionsCountryList.model_validate(
+            self._t.request(
+                "GET",
+                path("v1", "DialingPermissions", "Countries"),
+                params=_country_list_params(
+                    iso_code=iso_code,
+                    continent=continent,
+                    country_code=country_code,
+                    low_risk_numbers_enabled=low_risk_numbers_enabled,
+                    high_risk_special_numbers_enabled=high_risk_special_numbers_enabled,
+                    high_risk_tollfraud_numbers_enabled=high_risk_tollfraud_numbers_enabled,
+                    page_size=page_size,
+                    page=page,
+                    page_token=page_token,
+                ),
+            )
+        )
+
+    def fetch(self, iso_code: str) -> VoiceV1DialingPermissionsCountry:
+        return VoiceV1DialingPermissionsCountry.model_validate(
+            self._t.request("GET", path("v1", "DialingPermissions", "Countries", iso_code))
+        )
+
+    def high_risk_special_prefixes(
+        self, iso_code: str
+    ) -> _VoiceV1DialingPermissionsHrsPrefixesResource:
+        return _VoiceV1DialingPermissionsHrsPrefixesResource(self._t, iso_code)
+
+
+class VoiceV1DialingPermissionsBulkCountryUpdatesResource:
+    def __init__(self, transport: Transport) -> None:
+        self._t = transport
+
+    def create(self, *, update_request: str) -> VoiceV1DialingPermissionsCountryBulkUpdate:
+        body = CreateVoiceV1DialingPermissionsBulkCountryUpdateRequest(
+            update_request=update_request
+        ).to_form()
+        return VoiceV1DialingPermissionsCountryBulkUpdate.model_validate(
+            self._t.request(
+                "POST",
+                path("v1", "DialingPermissions", "BulkCountryUpdates"),
+                data=body,
+            )
+        )
+
+
+class VoiceV1DialingPermissionsResource:
+    """Holder for sync DialingPermissions resources."""
+
+    def __init__(self, transport: Transport) -> None:
+        self.bulk_country_updates = VoiceV1DialingPermissionsBulkCountryUpdatesResource(transport)
+        self.countries = VoiceV1DialingPermissionsCountriesResource(transport)
+
+
 class VoiceV1Resource:
     """Holder for ``client.voice_v1.*`` sub-resources (sync)."""
 
     def __init__(self, transport: Transport) -> None:
         self.byoc_trunks = VoiceV1ByocTrunksResource(transport)
         self.connection_policies = VoiceV1ConnectionPoliciesResource(transport)
+        self.dialing_permissions = VoiceV1DialingPermissionsResource(transport)
         self.settings = VoiceV1SettingsResource(transport)
         self.source_ip_mappings = VoiceV1SourceIpMappingsResource(transport)
         self.ip_records = VoiceV1IpRecordsResource(transport)
@@ -688,12 +826,116 @@ class VoiceV1SettingsAsyncResource:
         )
 
 
+class _VoiceV1DialingPermissionsHrsPrefixesAsyncResource:
+    def __init__(self, transport: AsyncTransport, iso_code: str) -> None:
+        self._t = transport
+        self._iso_code = iso_code
+
+    def _root(self) -> str:
+        return path(
+            "v1",
+            "DialingPermissions",
+            "Countries",
+            self._iso_code,
+            "HighRiskSpecialPrefixes",
+        )
+
+    async def list(
+        self,
+        *,
+        page_size: int | None = None,
+        page: int | None = None,
+        page_token: str | None = None,
+    ) -> VoiceV1DialingPermissionsHrsPrefixList:
+        return VoiceV1DialingPermissionsHrsPrefixList.model_validate(
+            await self._t.request(
+                "GET",
+                self._root(),
+                params=_prefix_list_params(page_size=page_size, page=page, page_token=page_token),
+            )
+        )
+
+
+class VoiceV1DialingPermissionsCountriesAsyncResource:
+    def __init__(self, transport: AsyncTransport) -> None:
+        self._t = transport
+
+    async def list(
+        self,
+        *,
+        iso_code: str | None = None,
+        continent: str | None = None,
+        country_code: str | None = None,
+        low_risk_numbers_enabled: str | None = None,
+        high_risk_special_numbers_enabled: str | None = None,
+        high_risk_tollfraud_numbers_enabled: str | None = None,
+        page_size: int | None = None,
+        page: int | None = None,
+        page_token: str | None = None,
+    ) -> VoiceV1DialingPermissionsCountryList:
+        return VoiceV1DialingPermissionsCountryList.model_validate(
+            await self._t.request(
+                "GET",
+                path("v1", "DialingPermissions", "Countries"),
+                params=_country_list_params(
+                    iso_code=iso_code,
+                    continent=continent,
+                    country_code=country_code,
+                    low_risk_numbers_enabled=low_risk_numbers_enabled,
+                    high_risk_special_numbers_enabled=high_risk_special_numbers_enabled,
+                    high_risk_tollfraud_numbers_enabled=high_risk_tollfraud_numbers_enabled,
+                    page_size=page_size,
+                    page=page,
+                    page_token=page_token,
+                ),
+            )
+        )
+
+    async def fetch(self, iso_code: str) -> VoiceV1DialingPermissionsCountry:
+        return VoiceV1DialingPermissionsCountry.model_validate(
+            await self._t.request("GET", path("v1", "DialingPermissions", "Countries", iso_code))
+        )
+
+    def high_risk_special_prefixes(
+        self, iso_code: str
+    ) -> _VoiceV1DialingPermissionsHrsPrefixesAsyncResource:
+        return _VoiceV1DialingPermissionsHrsPrefixesAsyncResource(self._t, iso_code)
+
+
+class VoiceV1DialingPermissionsBulkCountryUpdatesAsyncResource:
+    def __init__(self, transport: AsyncTransport) -> None:
+        self._t = transport
+
+    async def create(self, *, update_request: str) -> VoiceV1DialingPermissionsCountryBulkUpdate:
+        body = CreateVoiceV1DialingPermissionsBulkCountryUpdateRequest(
+            update_request=update_request
+        ).to_form()
+        return VoiceV1DialingPermissionsCountryBulkUpdate.model_validate(
+            await self._t.request(
+                "POST",
+                path("v1", "DialingPermissions", "BulkCountryUpdates"),
+                data=body,
+            )
+        )
+
+
+class VoiceV1DialingPermissionsAsyncResource:
+    """Holder for async DialingPermissions resources."""
+
+    def __init__(self, transport: AsyncTransport) -> None:
+        self.bulk_country_updates = VoiceV1DialingPermissionsBulkCountryUpdatesAsyncResource(
+            transport
+        )
+        self.countries = VoiceV1DialingPermissionsCountriesAsyncResource(transport)
+
+
 class VoiceV1AsyncResource:
     """Holder for ``client.voice_v1.*`` sub-resources (async)."""
 
     def __init__(self, transport: AsyncTransport) -> None:
         self.byoc_trunks = VoiceV1ByocTrunksAsyncResource(transport)
         self.connection_policies = VoiceV1ConnectionPoliciesAsyncResource(transport)
+        self.dialing_permissions = VoiceV1DialingPermissionsAsyncResource(transport)
         self.settings = VoiceV1SettingsAsyncResource(transport)
         self.source_ip_mappings = VoiceV1SourceIpMappingsAsyncResource(transport)
         self.ip_records = VoiceV1IpRecordsAsyncResource(transport)

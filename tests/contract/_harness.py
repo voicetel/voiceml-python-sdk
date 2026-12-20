@@ -642,6 +642,7 @@ def request_model_enum_issues() -> list[str]:
 # optional but documents that at least one of them must be present.
 CLIENT_SIDE_REQUIRED: dict[str, str] = {
     "messages.create": "Body or MediaUrl is required (spec: Body required unless MediaUrl)",
+    "sip.domains.recording().update": "Mode or Trim is required by the canonical description",
 }
 
 
@@ -731,6 +732,8 @@ def tolerance_failures(variant: Variant) -> list[str]:
 def _minimal_valid(
     label: str, args: list[Any], kwargs: dict[str, Any]
 ) -> tuple[list[Any], dict[str, Any]]:
-    if label in CLIENT_SIDE_REQUIRED:
+    if label == "messages.create":
         kwargs = {**kwargs, "body": "hello"}
+    elif label == "sip.domains.recording().update":
+        kwargs = {**kwargs, "mode": "do-not-record"}
     return args, kwargs

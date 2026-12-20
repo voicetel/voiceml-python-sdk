@@ -154,9 +154,60 @@ class VoiceV1DialingPermissionsSettings(_Base):
     url: str | None = None
 
 
+class VoiceV1DialingPermissionsCountry(_Base):
+    """A country's dialing-permission flags; required fields are nullable."""
+
+    continent: str | None
+    country_codes: list[str] | None
+    high_risk_special_numbers_enabled: bool | None
+    high_risk_tollfraud_numbers_enabled: bool | None
+    iso_code: str | None
+    links: dict[str, str] | None
+    low_risk_numbers_enabled: bool | None
+    name: str | None
+    url: str | None
+
+
+class VoiceV1DialingPermissionsCountryList(V1Page[VoiceV1DialingPermissionsCountry]):
+    canonical_origin: ClassVar[str] = "https://voice.twilio.com"
+    content: list[VoiceV1DialingPermissionsCountry]
+    meta: VoiceV1Meta
+
+
+class VoiceV1DialingPermissionsCountryBulkUpdate(_Base):
+    """Result of a bulk country-permission update."""
+
+    update_count: int
+    update_request: str | None
+
+
+class VoiceV1DialingPermissionsHrsPrefix(_Base):
+    """One high-risk special prefix; the required prefix is nullable."""
+
+    prefix: str | None
+
+
+class VoiceV1DialingPermissionsHrsPrefixList(V1Page[VoiceV1DialingPermissionsHrsPrefix]):
+    canonical_origin: ClassVar[str] = "https://voice.twilio.com"
+    content: list[VoiceV1DialingPermissionsHrsPrefix]
+    meta: VoiceV1Meta
+
+
 # ---------------------------------------------------------------------------
 # Request models (form-encoded bodies)
 # ---------------------------------------------------------------------------
+
+
+class CreateVoiceV1DialingPermissionsBulkCountryUpdateRequest(_Request):
+    """Body for ``POST /v1/DialingPermissions/BulkCountryUpdates``.
+
+    ``update_request`` is one JSON array string. Every array entry requires
+    ``iso_code``, ``low_risk_numbers_enabled``,
+    ``high_risk_special_numbers_enabled`` and
+    ``high_risk_tollfraud_numbers_enabled``.
+    """
+
+    update_request: str = Field(alias="UpdateRequest")
 
 
 class CreateVoiceV1IpRecordRequest(_Request):
