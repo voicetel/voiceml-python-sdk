@@ -465,7 +465,7 @@ def test_shared_idempotency_header_rejects_empty_value() -> None:
     recorder = H.Recorder()
     client, _ = H.make_clients(recorder)
     with pytest.raises(ValueError, match="Idempotency-Key must not be empty"):
-        client.messages.create_feedback("SM1", idempotency_key="")
+        client.messages.create_feedback("SM1", outcome="confirmed", idempotency_key="")
     assert recorder.requests == []
 
 

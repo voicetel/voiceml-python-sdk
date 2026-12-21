@@ -153,3 +153,4 @@ class UpdateCallRequest(_Request):
     status_callback_event: list[CallStatusCallbackEvent] | None = Field(
         default=None, alias="StatusCallbackEvent"
     )
+    time_limit: int | None = Field(default=None, alias="TimeLimit")

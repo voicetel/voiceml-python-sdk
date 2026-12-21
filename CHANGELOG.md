@@ -3,6 +3,24 @@
 All notable changes to the VoiceML Python SDK are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.9.11] - 2026-12-21
+
+### Added
+
+- Synchronized the vendored public OpenAPI fixture with canonical 0.9.11
+  (`ada60230c58dcf3d9bc07a72aef4b80f10b0cd9d1dd6ad67fb9a51f624367e4f`,
+  346 operations, including the 0.9.10 Message Feedback contract update).
+- `UpdateCallRequest.time_limit` (`TimeLimit`) for `calls.update`.
+- `CreateParticipantRequest.byoc` (`Byoc`) for conference participant create.
+
+### Changed
+
+- `CreateMessageFeedbackRequest.outcome` (`Outcome`) is now required and
+  accepts only `confirmed` or `unconfirmed`; `messages.create_feedback` now
+  requires the `outcome` keyword argument. Message Feedback create answers 200;
+  missing/invalid outcomes are 400/70002 or 400/20001, and an unknown message is
+  400/code 0.
+
 ## [0.9.9] - 2026-12-20
 
 ### Added
