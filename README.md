@@ -31,7 +31,7 @@ The official Python client for the [VoiceML REST API](https://voicetel.com/docs/
 ## ✨ Features
 
 ### 🛡️ Typed end to end
-- **Verified source snapshot:** at [`0de7ca9`](https://github.com/voicetel/voiceml-python-sdk/commit/0de7ca99969a2e8aeba7cd3be6beb3ab8bd7387a), the spec-driven contract test covers **346 of 346 operations** in the vendored OpenAPI 0.9.11 document on sync and async surfaces, checking method, path, host, auth and parameters.
+- **Verified source snapshot:** at [`9d734d7`](https://github.com/voicetel/voiceml-python-sdk/commit/9d734d75308720fe34fd2494ec85ff8e6e06bffa), the spec-driven contract test covers **346 of 346 operations** in the vendored OpenAPI 0.9.11 document on sync and async surfaces, checking method, path, host, auth and parameters.
 - **Offline conformance:** **229/229 fixtures** pass (224 successful responses plus 5 error responses). The five error fixtures are not complete error coverage, and these offline results do not establish live runtime parity.
 - **Pydantic v2 models** for requests and responses. Request models reject unknown fields and out-of-range enum values before anything is sent; response models tolerate `null`s, new enum values and new fields, so a server-side addition never breaks your code.
 - **Autocomplete everywhere** — `Call.sid`, `Recording.duration`, `Queue.current_size`, `Message.from_` (the wire field `from`) and `Message.to` are all typed.
