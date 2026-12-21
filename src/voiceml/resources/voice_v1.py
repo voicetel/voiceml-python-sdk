@@ -1,13 +1,17 @@
 """``/v1/*`` REST surface — Twilio-compatible Voice v1.
 
-Six sub-resources live under ``client.voice_v1``:
+Eight sub-resources live under ``client.voice_v1``:
 
 - ``client.voice_v1.byoc_trunks.*`` — :class:`VoiceV1ByocTrunksResource`
 - ``client.voice_v1.connection_policies.*`` — :class:`VoiceV1ConnectionPoliciesResource`,
   with per-policy ``client.voice_v1.connection_policies.targets(sid).*``
 - ``client.voice_v1.settings.*`` — :class:`VoiceV1SettingsResource`
+- ``client.voice_v1.dialing_permissions.*`` — DialingPermissions countries and bulk updates
 - ``client.voice_v1.source_ip_mappings.*` — :class:`VoiceV1SourceIpMappingsResource`
 - ``client.voice_v1.ip_records.*`` — :class:`VoiceV1IpRecordsResource`
+- ``client.voice_v1.archived_calls.*`` — :class:`VoiceV1ArchivedCallResource`
+  (also available as ``client.voice_v1.archives``)
+- ``client.voice_v1.export_days.*`` — :class:`VoiceV1ExportDaysResource`
 
 These paths sit at ``/v1/`` (no ``/2010-04-01/Accounts/{Sid}/`` prefix);
 the account is resolved from HTTP Basic auth, so the resource classes
@@ -25,6 +29,7 @@ from ..models import (
     CreateVoiceV1DialingPermissionsBulkCountryUpdateRequest,
     CreateVoiceV1IpRecordRequest,
     CreateVoiceV1SourceIpMappingRequest,
+    ExportArchive,
     UpdateVoiceV1ByocTrunkRequest,
     UpdateVoiceV1ConnectionPolicyRequest,
     UpdateVoiceV1ConnectionPolicyTargetRequest,
@@ -42,6 +47,7 @@ from ..models import (
     VoiceV1DialingPermissionsCountryList,
     VoiceV1DialingPermissionsHrsPrefixList,
     VoiceV1DialingPermissionsSettings,
+    VoiceV1ExportDayList,
     VoiceV1IpRecord,
     VoiceV1IpRecordList,
     VoiceV1SourceIpMapping,
@@ -561,6 +567,39 @@ class VoiceV1DialingPermissionsResource:
         self.countries = VoiceV1DialingPermissionsCountriesResource(transport)
 
 
+class VoiceV1ExportDaysResource:
+    """Calls Day export operations under ``/v1/Exports/Calls/Days`` (sync)."""
+
+    def __init__(self, transport: Transport) -> None:
+        self._t = transport
+
+    def list(self) -> VoiceV1ExportDayList:
+        """List the account's exported Calls Day objects."""
+        return VoiceV1ExportDayList.model_validate(
+            self._t.request("GET", path("v1", "Exports", "Calls", "Days"))
+        )
+
+    def fetch(self, day: str) -> ExportArchive:
+        """Download one Calls Day file, following its presigned redirect."""
+        result = self._t.fetch_bytes(path("v1", "Exports", "Calls", "Days", day))
+        return ExportArchive(
+            date=day,
+            content=result.content,
+            content_type=result.headers.get("content-type", "application/octet-stream"),
+        )
+
+
+class VoiceV1ArchivedCallResource:
+    """Archived-call operations under ``/v1/Archives`` (sync)."""
+
+    def __init__(self, transport: Transport) -> None:
+        self._t = transport
+
+    def delete(self, date: str, sid: str) -> None:
+        """Delete a call from Bulk Export without deleting the live Voice API call."""
+        self._t.request("DELETE", path("v1", "Archives", date, "Calls", sid))
+
+
 class VoiceV1Resource:
     """Holder for ``client.voice_v1.*`` sub-resources (sync)."""
 
@@ -571,6 +610,10 @@ class VoiceV1Resource:
         self.settings = VoiceV1SettingsResource(transport)
         self.source_ip_mappings = VoiceV1SourceIpMappingsResource(transport)
         self.ip_records = VoiceV1IpRecordsResource(transport)
+        self.export_days = VoiceV1ExportDaysResource(transport)
+        self.archived_calls = VoiceV1ArchivedCallResource(transport)
+        # The operationId namespace uses ``archives``; keep that spelling as an alias.
+        self.archives = self.archived_calls
 
 
 # ===========================================================================
@@ -1007,6 +1050,39 @@ class VoiceV1DialingPermissionsAsyncResource:
         self.countries = VoiceV1DialingPermissionsCountriesAsyncResource(transport)
 
 
+class VoiceV1ExportDaysAsyncResource:
+    """Calls Day export operations under ``/v1/Exports/Calls/Days`` (async)."""
+
+    def __init__(self, transport: AsyncTransport) -> None:
+        self._t = transport
+
+    async def list(self) -> VoiceV1ExportDayList:
+        """List the account's exported Calls Day objects."""
+        return VoiceV1ExportDayList.model_validate(
+            await self._t.request("GET", path("v1", "Exports", "Calls", "Days"))
+        )
+
+    async def fetch(self, day: str) -> ExportArchive:
+        """Download one Calls Day file, following its presigned redirect."""
+        result = await self._t.fetch_bytes(path("v1", "Exports", "Calls", "Days", day))
+        return ExportArchive(
+            date=day,
+            content=result.content,
+            content_type=result.headers.get("content-type", "application/octet-stream"),
+        )
+
+
+class VoiceV1ArchivedCallAsyncResource:
+    """Archived-call operations under ``/v1/Archives`` (async)."""
+
+    def __init__(self, transport: AsyncTransport) -> None:
+        self._t = transport
+
+    async def delete(self, date: str, sid: str) -> None:
+        """Delete a call from Bulk Export without deleting the live Voice API call."""
+        await self._t.request("DELETE", path("v1", "Archives", date, "Calls", sid))
+
+
 class VoiceV1AsyncResource:
     """Holder for ``client.voice_v1.*`` sub-resources (async)."""
 
@@ -1017,3 +1093,6 @@ class VoiceV1AsyncResource:
         self.settings = VoiceV1SettingsAsyncResource(transport)
         self.source_ip_mappings = VoiceV1SourceIpMappingsAsyncResource(transport)
         self.ip_records = VoiceV1IpRecordsAsyncResource(transport)
+        self.export_days = VoiceV1ExportDaysAsyncResource(transport)
+        self.archived_calls = VoiceV1ArchivedCallAsyncResource(transport)
+        self.archives = self.archived_calls

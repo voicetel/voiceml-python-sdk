@@ -5,14 +5,17 @@ The account is resolved from HTTP Basic auth — no ``AccountSid`` segment in
 URLs. List responses carry the shared ``meta`` envelope (also reused by
 Conversations v1), and dates are ISO-8601 ``date-time`` strings.
 
-Six resources live under ``client.voice_v1.*``:
+Eight resources live under ``client.voice_v1.*``:
 
 - ``ByocTrunks`` (``BY``) — bring-your-own-carrier trunks.
 - ``ConnectionPolicies`` (``NY``) with nested ``Targets`` (``NE``).
 - ``Settings`` — DialingPermissions inheritance toggle (single per-account row).
+- ``DialingPermissions`` — countries, high-risk prefixes and bulk updates.
 - ``SourceIpMappings`` (``IB``) — bind an :class:`VoiceV1IpRecord` to a
   SipDomain so inbound calls from that IP route into the domain.
 - ``IpRecords`` (``IL``) — standalone allowed source IPs.
+- ``ArchivedCalls`` — deletion from Bulk Export; the 204 response has no model.
+- ``ExportDays`` — list and fetch gzip JSON-lines Calls Day files.
 """
 
 from __future__ import annotations
@@ -50,6 +53,23 @@ class VoiceV1IpRecord(_Base):
 class VoiceV1IpRecordList(V1Page[VoiceV1IpRecord]):
     canonical_origin: ClassVar[str] = "https://voice.twilio.com"
     ip_records: list[VoiceV1IpRecord] = Field(default_factory=list)
+
+
+class VoiceV1ExportDay(_Base):
+    """One downloadable Calls Day object from Bulk Export."""
+
+    day: str | None = None
+    size: int | None = None
+    create_date: str | None = None
+    friendly_name: str | None = None
+    resource_type: str | None = None
+    redirect_to: str | None = None
+
+
+class VoiceV1ExportDayList(V1Page[VoiceV1ExportDay]):
+    canonical_origin: ClassVar[str] = "https://voice.twilio.com"
+    days: list[VoiceV1ExportDay]
+    meta: VoiceV1Meta
 
 
 class VoiceV1SourceIpMapping(_Base):

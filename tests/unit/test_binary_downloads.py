@@ -171,3 +171,66 @@ async def test_async_requested_channels_is_sent_only_on_the_initial_audio_reques
         await c.recordings.get_audio("RE1", requested_channels=2)
     assert str(server.requests[0].url) == initial
     assert str(server.requests[1].url) == S3
+
+
+def test_calls_day_list_and_fetch_follow_presigned_redirect() -> None:
+    days_url = API + "/v1/Exports/Calls/Days"
+    day_url = days_url + "/2026-07-01"
+    presigned = "https://exports.s3.amazonaws.com/2026-07-01-Calls.json.gz?sig=1"
+    server = Server(
+        {
+            days_url: httpx.Response(
+                200,
+                json={
+                    "days": [
+                        {
+                            "day": "2026-07-01",
+                            "size": 42,
+                            "create_date": "2026-07-02T01:02:03Z",
+                            "friendly_name": None,
+                            "resource_type": "Calls",
+                            "redirect_to": None,
+                        }
+                    ],
+                    "meta": {"next_page_url": None},
+                },
+            ),
+            day_url: httpx.Response(302, headers={"location": presigned}),
+            presigned: httpx.Response(
+                200, content=b"\x1f\x8b", headers={"content-type": "application/gzip"}
+            ),
+        }
+    )
+    with server.client() as c:
+        days = c.voice_v1.export_days.list()
+        archive = c.voice_v1.export_days.fetch("2026-07-01")
+    assert days.days[0].day == "2026-07-01"
+    assert days.days[0].resource_type == "Calls"
+    assert archive.date == "2026-07-01"
+    assert archive.content == b"\x1f\x8b"
+    assert archive.content_type == "application/gzip"
+    assert server.requests[0].url.raw_path == b"/v1/Exports/Calls/Days"
+    assert server.requests[1].url.raw_path == b"/v1/Exports/Calls/Days/2026-07-01"
+    assert "authorization" in server.requests[1].headers
+    assert "authorization" not in server.requests[2].headers
+
+
+async def test_async_calls_day_fetch_follow_presigned_redirect() -> None:
+    day_url = API + "/v1/Exports/Calls/Days/2026-07-01"
+    presigned = "https://exports.s3.amazonaws.com/2026-07-01-Calls.json.gz?sig=1"
+    server = Server(
+        {
+            day_url: httpx.Response(302, headers={"location": presigned}),
+            presigned: httpx.Response(
+                200, content=b"\x1f\x8b", headers={"content-type": "application/gzip"}
+            ),
+        }
+    )
+    async with AsyncClient(
+        account_sid=ACCOUNT_SID,
+        api_key=API_KEY,
+        http_client=httpx.AsyncClient(transport=httpx.MockTransport(server)),
+    ) as c:
+        archive = await c.voice_v1.export_days.fetch("2026-07-01")
+    assert archive.content == b"\x1f\x8b"
+    assert "authorization" not in server.requests[1].headers
