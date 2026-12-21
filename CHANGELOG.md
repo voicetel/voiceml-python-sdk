@@ -8,7 +8,7 @@ All notable changes to the VoiceML Python SDK are documented here. The format fo
 ### Added
 
 - Synchronized the vendored public OpenAPI fixture with canonical 0.9.11
-  (`ada60230c58dcf3d9bc07a72aef4b80f10b0cd9d1dd6ad67fb9a51f624367e4f`,
+  (`0798892b7ac90024f68c43adc7adc6c8dd978e2b44e5ef2cd51d76491e1dc3c0`,
   346 operations, including the 0.9.10 Message Feedback contract update).
 - `UpdateCallRequest.time_limit` (`TimeLimit`) for `calls.update`.
 - `CreateParticipantRequest.byoc` (`Byoc`) for conference participant create.
