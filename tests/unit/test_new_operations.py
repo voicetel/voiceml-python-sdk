@@ -363,6 +363,33 @@ CASES: list[tuple[str, Callable[[Any], Any], str, str, str, bytes, bytes]] = [
         b"",
     ),
     (
+        "voice.v1.exportDays.list",
+        lambda c: c.voice_v1.export_days.list(),
+        "GET",
+        DEFAULT,
+        "/v1/Exports/Calls/Days",
+        b"",
+        b"",
+    ),
+    (
+        "voice.v1.exportDays.fetch",
+        lambda c: c.voice_v1.export_days.fetch("2026-07-01"),
+        "GET",
+        DEFAULT,
+        "/v1/Exports/Calls/Days/2026-07-01",
+        b"",
+        b"",
+    ),
+    (
+        "voice.v1.archives.delete",
+        lambda c: c.voice_v1.archived_calls.delete("2026-07-01", "CA" + "0" * 32),
+        "DELETE",
+        DEFAULT,
+        "/v1/Archives/2026-07-01/Calls/CA" + "0" * 32,
+        b"",
+        b"",
+    ),
+    (
         "voice.v1.dialingPermissions.bulkCountryUpdates.create",
         lambda c: c.voice_v1.dialing_permissions.bulk_country_updates.create(update_request="[]"),
         "POST",
@@ -509,6 +536,6 @@ def test_sip_domain_recording_requires_mode_or_trim() -> None:
     assert recorder.requests == []
 
 
-def test_all_49_added_operations_are_listed() -> None:
-    assert len(CASES) == 49
-    assert len({c[0] for c in CASES}) == 49
+def test_all_52_added_operations_are_listed() -> None:
+    assert len(CASES) == 52
+    assert len({c[0] for c in CASES}) == 52

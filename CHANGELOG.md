@@ -3,6 +3,27 @@
 All notable changes to the VoiceML Python SDK are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.9.12] - 2026-12-21
+
+### Added
+
+- Synchronized the vendored public OpenAPI fixture with canonical 0.9.12
+  (canonical snapshot SHA-256 `3cb336e0cd924800f115af7d96371df3162a150b580ff4475e35befb3206d139`;
+  vendored fixture SHA-256 `d299809f96895bc2a831743a2c59c25be10fb8401fc56da37ed0ef303f539117`),
+  covering 197 paths and 349 operations.
+- `client.voice_v1.archived_calls.delete(date, sid)` and its `archives` alias,
+  sync and async: `DELETE /v1/Archives/{Date}/Calls/{Sid}` removes an archived
+  call from Bulk Export without deleting the live Voice API call. The 204
+  response is idempotent and has no response model.
+- Added `client.voice_v1.export_days.list()` and `.fetch(day)`, sync and async,
+  for `GET /v1/Exports/Calls/Days` and `GET /v1/Exports/Calls/Days/{Day}`.
+  Added the `VoiceV1ExportDay` and `VoiceV1ExportDayList` response models;
+  fetching follows the presigned redirect without forwarding credentials to a
+  different host.
+- Restored the `VoiceV1ArchivedCall` tag and the `Voice v1 — Archived Calls`
+  tag group in the pinned fixture while preserving its public base-URL
+  substitution, and added the `VoiceV1ExportDay` tag to that group.
+
 ## [0.9.11] - 2026-12-21
 
 ### Added

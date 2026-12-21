@@ -2,7 +2,7 @@
 
 The official Python client for the [VoiceML REST API](https://voicetel.com/docs/api/v0.9/voiceml/) — VoiceTel's Twilio-compatible voice, messaging and answering-machine-detection API — with typed, async-ready Python.
 
-![Version](https://img.shields.io/badge/version-0.9.11-blue)
+![Version](https://img.shields.io/badge/version-0.9.12-blue)
 ![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue)
 ![License](https://img.shields.io/badge/license-MIT%20%2B%20Commons%20Clause-green)
 [![CI](https://github.com/voicetel/voiceml-python-sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/voicetel/voiceml-python-sdk/actions/workflows/ci.yml)
@@ -31,7 +31,7 @@ The official Python client for the [VoiceML REST API](https://voicetel.com/docs/
 ## ✨ Features
 
 ### 🛡️ Typed end to end
-- **Verified source snapshot:** at [`9d734d7`](https://github.com/voicetel/voiceml-python-sdk/commit/9d734d75308720fe34fd2494ec85ff8e6e06bffa), the spec-driven contract test covers **346 of 346 operations** in the vendored OpenAPI 0.9.11 document on sync and async surfaces, checking method, path, host, auth and parameters.
+- **Verified source snapshot:** canonical OpenAPI 0.9.12 (`3cb336e0cd924800f115af7d96371df3162a150b580ff4475e35befb3206d139`), with the spec-driven contract test covering **349 of 349 operations** in the vendored document on sync and async surfaces, checking method, path, host, auth and parameters.
 - **Offline conformance:** **229/229 fixtures** pass (224 successful responses plus 5 error responses). The five error fixtures are not complete error coverage, and these offline results do not establish live runtime parity.
 - **Pydantic v2 models** for requests and responses. Request models reject unknown fields and out-of-range enum values before anything is sent; response models tolerate `null`s, new enum values and new fields, so a server-side addition never breaks your code.
 - **Autocomplete everywhere** — `Call.sid`, `Recording.duration`, `Queue.current_size`, `Message.from_` (the wire field `from`) and `Message.to` are all typed.
@@ -112,7 +112,7 @@ with Client(account_sid="AC…", api_key="…") as c:
 | `client.monitor_v1` | alerts: list, iter, fetch | failure events (call errors and message delivery failures) |
 | `client.exports` | list, download | daily event-log archives |
 | `client.sip` | domains (+ recording), credential_lists (+ credentials), ip_access_control_lists (+ ip_addresses), registrations | domain ↔ ACL / credential-list mappings (historical, `auth.calls`, `auth.registrations`) |
-| `client.voice_v1` | byoc_trunks, connection_policies (+ targets), dialing_permissions (countries, high-risk prefixes, bulk updates), settings, source_ip_mappings, ip_records | |
+| `client.voice_v1` | byoc_trunks, connection_policies (+ targets), dialing_permissions (countries, high-risk prefixes, bulk updates), settings, source_ip_mappings, ip_records, archived_calls (also archives), export_days | archived-call deletion and Calls Day list/fetch from Bulk Export |
 | `client.routes_v2` | phone_numbers, sip_domains | inbound processing region |
 | `client.pricing` | `v1.{voice,messaging,phone_numbers}`, `v2.{voice,trunking}` | read-only rate lookups |
 | `client.conversations_v1` | conversations, messages, participants, webhooks, roles, users, credentials, configuration, services (+ service-scoped resources) | served from `conversations.voicetel.com` |
