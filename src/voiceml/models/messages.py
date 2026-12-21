@@ -143,11 +143,11 @@ class MessageFeedback(_Base):
 class CreateMessageFeedbackRequest(_Request):
     """Body for ``POST /Messages/{Sid}/Feedback.json``.
 
-    ``Outcome`` is optional: any value other than ``confirmed`` (including an
-    omitted one) is echoed as ``unconfirmed``; feedback is not persisted.
+    ``Outcome`` is required and must be ``confirmed`` or ``unconfirmed``;
+    feedback is not persisted.
     """
 
-    outcome: MessageFeedbackOutcome | None = Field(default=None, alias="Outcome")
+    outcome: MessageFeedbackOutcome = Field(alias="Outcome")
 
 
 class UpdateMessageRequest(_Request):

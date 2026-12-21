@@ -232,14 +232,13 @@ class MessagesResource(Resource):
         self,
         message_sid: str,
         *,
-        outcome: MessageFeedbackOutcome | None = None,
+        outcome: MessageFeedbackOutcome,
         idempotency_key: str | None = None,
     ) -> MessageFeedback:
         """Submit delivery feedback for a Message.
 
-        ``outcome="confirmed"`` marks the message as delivered; anything else
-        (including omitting it) is recorded as ``unconfirmed``. The response
-        echoes the Feedback resource.
+        ``outcome`` is required and must be ``confirmed`` or ``unconfirmed``.
+        The response echoes the Feedback resource.
         """
         body = CreateMessageFeedbackRequest(outcome=outcome).to_form()
         return MessageFeedback.model_validate(
@@ -409,7 +408,7 @@ class MessagesAsyncResource(AsyncResource):
         self,
         message_sid: str,
         *,
-        outcome: MessageFeedbackOutcome | None = None,
+        outcome: MessageFeedbackOutcome,
         idempotency_key: str | None = None,
     ) -> MessageFeedback:
         """Submit delivery feedback for a Message (see the sync counterpart)."""

@@ -102,6 +102,7 @@ class CreateParticipantRequest(_Request):
 
     from_: str = Field(alias="From")
     to: str = Field(alias="To")
+    byoc: str | None = Field(default=None, alias="Byoc")
     call_sid_to_coach: str | None = Field(default=None, alias="CallSidToCoach")
     client_notification_url: str | None = Field(default=None, alias="ClientNotificationUrl")
     coaching: bool | None = Field(default=None, alias="Coaching")

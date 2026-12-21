@@ -60,15 +60,6 @@ CASES: list[tuple[str, Callable[[Any], Any], str, str, str, bytes, bytes]] = [
         b"Outcome=confirmed",
     ),
     (
-        "messages.feedback.create-no-outcome",
-        lambda c: c.messages.create_feedback("SM00000000000000000000000000000000aa"),
-        "POST",
-        DEFAULT,
-        f"{A}/Messages/SM00000000000000000000000000000000aa/Feedback.json",
-        b"",
-        b"",
-    ),
-    (
         "accounts.rotateKey",
         lambda c: c.accounts.rotate_key(),
         "POST",
