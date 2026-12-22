@@ -3,6 +3,39 @@
 All notable changes to the VoiceML Python SDK are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.9.16] - 2026-12-22
+
+This release includes the canonical 0.9.14, 0.9.15 and 0.9.16 API changes.
+
+### Added
+
+- Account- and service-scoped Conversation Message Channel Metadata fetches, sync and
+  async: `conversations(conversation_sid).messages.channel_metadata(message_sid).fetch()`
+  and the equivalent under `services(chat_service_sid).conversations(conversation_sid)`.
+  Both return the new `ConversationsV1ConversationMessageChannelMetadata` model.
+- Service-scoped User Conversation `fetch`, `update` and `delete`, sync and async, under
+  `services(chat_service_sid).users(user_sid).conversations`. Updates accept
+  `last_read_message_index`, `last_read_timestamp` and `notification_level`; added the
+  `UpdateConversationsV1ServiceUserConversationRequest` model.
+- `configuration_filters`, `configuration_triggers` and `configuration_replay_after`
+  on account- and service-scoped Conversation Webhook create and update. Filters and
+  triggers are encoded as repeated dotted form fields.
+
+### Changed
+
+- Account- and service-scoped Conversation Message Receipt `status` is nullable. The
+  documented values remain open to future server values, and unknown fields remain
+  preserved on response models.
+- `ConversationsV1ConfigAddressList.addresses` is renamed to
+  `address_configurations`, matching the required response array in the spec.
+- The VoiceML provisioning-code extension now documents the valid `AB23-CDEF` example,
+  its four-character groups pattern, and an exact code length of nine.
+- Synchronized the vendored public OpenAPI fixture with canonical 0.9.16
+  (canonical snapshot SHA-256 `7c12f4e936b6905174dfcddd998a8d61d9882e025eb0220715269d88f8e8eff1`;
+  vendored fixture SHA-256 `83f186d65a77fd566070c725fceb89ac23855bd47ebb48d4918a760928cefd2e`
+  after the established public base-URL substitution), covering 201 paths and
+  355 operations. The idempotency-enabled operation count remains 55.
+
 ## [0.9.13] - 2026-12-22
 
 ### Added
