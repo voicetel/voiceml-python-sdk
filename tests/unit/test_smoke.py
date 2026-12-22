@@ -48,7 +48,7 @@ BASE = "https://voiceml.voicetel.com"
 
 
 def test_version_is_set():
-    assert __version__ == "0.9.12"
+    assert __version__ == "0.9.13"
 
 
 def test_client_requires_credentials():

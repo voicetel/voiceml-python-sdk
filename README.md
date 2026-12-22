@@ -2,7 +2,7 @@
 
 The official Python client for the [VoiceML REST API](https://voicetel.com/docs/api/v0.9/voiceml/) — VoiceTel's Twilio-compatible voice, messaging and answering-machine-detection API — with typed, async-ready Python.
 
-![Version](https://img.shields.io/badge/version-0.9.12-blue)
+![Version](https://img.shields.io/badge/version-0.9.13-blue)
 ![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue)
 ![License](https://img.shields.io/badge/license-MIT%20%2B%20Commons%20Clause-green)
 [![CI](https://github.com/voicetel/voiceml-python-sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/voicetel/voiceml-python-sdk/actions/workflows/ci.yml)
@@ -31,7 +31,7 @@ The official Python client for the [VoiceML REST API](https://voicetel.com/docs/
 ## ✨ Features
 
 ### 🛡️ Typed end to end
-- **Verified source snapshot:** canonical OpenAPI 0.9.12 (`3cb336e0cd924800f115af7d96371df3162a150b580ff4475e35befb3206d139`) plus the SIP credential provisioning-code extension, with the spec-driven contract test covering **350 of 350 operations** in the vendored document on sync and async surfaces, checking method, path, host, auth and parameters.
+- **Verified source snapshot:** canonical OpenAPI 0.9.13 (`ea1344b9994190cd4c3047341c7a217283b16978b6412d8f56030abd24395612`), with the spec-driven contract test covering **350 of 350 operations** in the vendored document on sync and async surfaces, checking method, path, host, auth and parameters.
 - **Offline conformance:** **229/229 fixtures** pass (224 successful responses plus 5 error responses). The five error fixtures are not complete error coverage, and these offline results do not establish live runtime parity.
 - **Pydantic v2 models** for requests and responses. Request models reject unknown fields and out-of-range enum values before anything is sent; response models tolerate `null`s, new enum values and new fields, so a server-side addition never breaks your code.
 - **Autocomplete everywhere** — `Call.sid`, `Recording.duration`, `Queue.current_size`, `Message.from_` (the wire field `from`) and `Message.to` are all typed.

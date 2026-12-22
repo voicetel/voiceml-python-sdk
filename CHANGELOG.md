@@ -3,16 +3,22 @@
 All notable changes to the VoiceML Python SDK are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.9.13] - 2026-12-22
 
 ### Added
 
 - `client.sip.credential_lists.credentials(list_sid).provision_code(credential_sid, domain=...)`
-  and its async counterpart: `POST /SIP/CredentialLists/{CredentialListSid}/Credentials/{Sid}/ProvisionCodes.json`
+  and its async counterpart: the VoiceML extension
+  `POST /SIP/CredentialLists/{CredentialListSid}/Credentials/{Sid}/ProvisionCodes.json`
   mints a single-use, 30-day device provisioning activation code for one SIP
-  credential on a `vml.voice.tel` domain label. Added the `SipProvisionCode` and
-  `CreateSipProvisionCodeRequest` models. The vendored OpenAPI fixture includes
-  this VoiceML extension, covering 198 paths and 350 operations.
+  credential. `Domain` accepts a bare provisioning label or a full
+  `<label>.vml.voice.tel` name, and the operation supports `idempotency_key=`.
+  Added the `SipProvisionCode` and `CreateSipProvisionCodeRequest` models.
+- Synchronized the vendored public OpenAPI fixture with canonical 0.9.13
+  (canonical snapshot SHA-256 `ea1344b9994190cd4c3047341c7a217283b16978b6412d8f56030abd24395612`;
+  vendored fixture SHA-256 `79b6c6271105f9f098c0a331694043863eadebcf0de548618be04c15b71aba82`
+  after the established public base-URL substitution), covering 198 paths and
+  350 operations.
 
 ## [0.9.12] - 2026-12-21
 
