@@ -48,6 +48,7 @@ from ..models import (
     ConversationsV1Conversation,
     ConversationsV1ConversationList,
     ConversationsV1ConversationMessage,
+    ConversationsV1ConversationMessageChannelMetadata,
     ConversationsV1ConversationMessageList,
     ConversationsV1ConversationMessageReceipt,
     ConversationsV1ConversationMessageReceiptList,
@@ -82,6 +83,7 @@ from ..models import (
     ConversationsV1ServiceRole,
     ConversationsV1ServiceRoleList,
     ConversationsV1ServiceUser,
+    ConversationsV1ServiceUserConversation,
     ConversationsV1ServiceUserConversationList,
     ConversationsV1ServiceUserList,
     ConversationsV1ServiceWebhookConfiguration,
@@ -122,6 +124,7 @@ from ..models import (
     UpdateConversationsV1ServiceConversationScopedWebhookRequest,
     UpdateConversationsV1ServiceNotificationRequest,
     UpdateConversationsV1ServiceRoleRequest,
+    UpdateConversationsV1ServiceUserConversationRequest,
     UpdateConversationsV1ServiceUserRequest,
     UpdateConversationsV1ServiceWebhookConfigurationRequest,
     UpdateConversationsV1UserConversationRequest,
@@ -227,6 +230,32 @@ class _ConversationsV1MessageReceiptsResource:
         )
 
 
+class _ConversationsV1MessageChannelMetadataResource:
+    """Channel metadata for one Conversation Message (sync)."""
+
+    def __init__(
+        self, transport: _ScopedTransport, conversation_sid: str, message_sid: str
+    ) -> None:
+        self._t = transport
+        self._conv = conversation_sid
+        self._msg = message_sid
+
+    def fetch(self) -> ConversationsV1ConversationMessageChannelMetadata:
+        return ConversationsV1ConversationMessageChannelMetadata.model_validate(
+            self._t.request(
+                "GET",
+                path(
+                    "v1",
+                    "Conversations",
+                    self._conv,
+                    "Messages",
+                    self._msg,
+                    "ChannelMetadata",
+                ),
+            )
+        )
+
+
 class _ConversationsV1MessagesResource:
     """``/v1/Conversations/{ConvSid}/Messages`` (sync)."""
 
@@ -296,6 +325,9 @@ class _ConversationsV1MessagesResource:
 
     def receipts(self, message_sid: str) -> _ConversationsV1MessageReceiptsResource:
         return _ConversationsV1MessageReceiptsResource(self._t, self._conv, message_sid)
+
+    def channel_metadata(self, message_sid: str) -> _ConversationsV1MessageChannelMetadataResource:
+        return _ConversationsV1MessageChannelMetadataResource(self._t, self._conv, message_sid)
 
 
 class _ConversationsV1ParticipantsResource:
@@ -394,6 +426,8 @@ class _ConversationsV1WebhooksResource:
         configuration_url: str | None = None,
         configuration_method: HttpMethod | None = None,
         configuration_flow_sid: str | None = None,
+        configuration_filters: Sequence[str] | None = None,
+        configuration_triggers: Sequence[str] | None = None,
         configuration_replay_after: int | None = None,
     ) -> ConversationsV1ConversationScopedWebhook:
         body = CreateConversationsV1ConversationScopedWebhookRequest(
@@ -401,6 +435,12 @@ class _ConversationsV1WebhooksResource:
             configuration_url=configuration_url,
             configuration_method=configuration_method,
             configuration_flow_sid=configuration_flow_sid,
+            configuration_filters=(
+                list(configuration_filters) if configuration_filters is not None else None
+            ),
+            configuration_triggers=(
+                list(configuration_triggers) if configuration_triggers is not None else None
+            ),
             configuration_replay_after=configuration_replay_after,
         ).to_form()
         return ConversationsV1ConversationScopedWebhook.model_validate(
@@ -434,11 +474,21 @@ class _ConversationsV1WebhooksResource:
         configuration_url: str | None = None,
         configuration_method: HttpMethod | None = None,
         configuration_flow_sid: str | None = None,
+        configuration_filters: Sequence[str] | None = None,
+        configuration_triggers: Sequence[str] | None = None,
+        configuration_replay_after: int | None = None,
     ) -> ConversationsV1ConversationScopedWebhook:
         body = UpdateConversationsV1ConversationScopedWebhookRequest(
             configuration_url=configuration_url,
             configuration_method=configuration_method,
             configuration_flow_sid=configuration_flow_sid,
+            configuration_filters=(
+                list(configuration_filters) if configuration_filters is not None else None
+            ),
+            configuration_triggers=(
+                list(configuration_triggers) if configuration_triggers is not None else None
+            ),
+            configuration_replay_after=configuration_replay_after,
         ).to_form()
         return ConversationsV1ConversationScopedWebhook.model_validate(
             self._t.request("POST", self._root(webhook_sid), data=body)
@@ -1094,6 +1144,30 @@ class _AsyncConversationsV1MessageReceiptsResource:
         )
 
 
+class _AsyncConversationsV1MessageChannelMetadataResource:
+    def __init__(
+        self, transport: _ScopedTransport, conversation_sid: str, message_sid: str
+    ) -> None:
+        self._t = transport
+        self._conv = conversation_sid
+        self._msg = message_sid
+
+    async def fetch(self) -> ConversationsV1ConversationMessageChannelMetadata:
+        return ConversationsV1ConversationMessageChannelMetadata.model_validate(
+            await self._t.request(
+                "GET",
+                path(
+                    "v1",
+                    "Conversations",
+                    self._conv,
+                    "Messages",
+                    self._msg,
+                    "ChannelMetadata",
+                ),
+            )
+        )
+
+
 class _AsyncConversationsV1MessagesResource:
     def __init__(self, transport: _ScopedTransport, conversation_sid: str) -> None:
         self._t = transport
@@ -1161,6 +1235,11 @@ class _AsyncConversationsV1MessagesResource:
 
     def receipts(self, message_sid: str) -> _AsyncConversationsV1MessageReceiptsResource:
         return _AsyncConversationsV1MessageReceiptsResource(self._t, self._conv, message_sid)
+
+    def channel_metadata(
+        self, message_sid: str
+    ) -> _AsyncConversationsV1MessageChannelMetadataResource:
+        return _AsyncConversationsV1MessageChannelMetadataResource(self._t, self._conv, message_sid)
 
 
 class _AsyncConversationsV1ParticipantsResource:
@@ -1255,6 +1334,8 @@ class _AsyncConversationsV1WebhooksResource:
         configuration_url: str | None = None,
         configuration_method: HttpMethod | None = None,
         configuration_flow_sid: str | None = None,
+        configuration_filters: Sequence[str] | None = None,
+        configuration_triggers: Sequence[str] | None = None,
         configuration_replay_after: int | None = None,
     ) -> ConversationsV1ConversationScopedWebhook:
         body = CreateConversationsV1ConversationScopedWebhookRequest(
@@ -1262,6 +1343,12 @@ class _AsyncConversationsV1WebhooksResource:
             configuration_url=configuration_url,
             configuration_method=configuration_method,
             configuration_flow_sid=configuration_flow_sid,
+            configuration_filters=(
+                list(configuration_filters) if configuration_filters is not None else None
+            ),
+            configuration_triggers=(
+                list(configuration_triggers) if configuration_triggers is not None else None
+            ),
             configuration_replay_after=configuration_replay_after,
         ).to_form()
         return ConversationsV1ConversationScopedWebhook.model_validate(
@@ -1295,11 +1382,21 @@ class _AsyncConversationsV1WebhooksResource:
         configuration_url: str | None = None,
         configuration_method: HttpMethod | None = None,
         configuration_flow_sid: str | None = None,
+        configuration_filters: Sequence[str] | None = None,
+        configuration_triggers: Sequence[str] | None = None,
+        configuration_replay_after: int | None = None,
     ) -> ConversationsV1ConversationScopedWebhook:
         body = UpdateConversationsV1ConversationScopedWebhookRequest(
             configuration_url=configuration_url,
             configuration_method=configuration_method,
             configuration_flow_sid=configuration_flow_sid,
+            configuration_filters=(
+                list(configuration_filters) if configuration_filters is not None else None
+            ),
+            configuration_triggers=(
+                list(configuration_triggers) if configuration_triggers is not None else None
+            ),
+            configuration_replay_after=configuration_replay_after,
         ).to_form()
         return ConversationsV1ConversationScopedWebhook.model_validate(
             await self._t.request("POST", self._root(webhook_sid), data=body)
@@ -1964,6 +2061,33 @@ class _ConversationsV1ServiceMessageReceiptsResource:
         )
 
 
+class _ConversationsV1ServiceMessageChannelMetadataResource:
+    """Channel metadata for one service-scoped Conversation Message (sync)."""
+
+    def __init__(
+        self, transport: _ScopedTransport, service_sid: str, conversation_sid: str, message_sid: str
+    ) -> None:
+        self._t = transport
+        self._svc = service_sid
+        self._conv = conversation_sid
+        self._msg = message_sid
+
+    def fetch(self) -> ConversationsV1ConversationMessageChannelMetadata:
+        return ConversationsV1ConversationMessageChannelMetadata.model_validate(
+            self._t.request(
+                "GET",
+                _service_root(
+                    self._svc,
+                    "Conversations",
+                    self._conv,
+                    "Messages",
+                    self._msg,
+                    "ChannelMetadata",
+                ),
+            )
+        )
+
+
 class _ConversationsV1ServiceMessagesResource:
     """``/v1/Services/{Sid}/Conversations/{ConvSid}/Messages`` (sync)."""
 
@@ -2035,6 +2159,13 @@ class _ConversationsV1ServiceMessagesResource:
 
     def receipts(self, message_sid: str) -> _ConversationsV1ServiceMessageReceiptsResource:
         return _ConversationsV1ServiceMessageReceiptsResource(
+            self._t, self._svc, self._conv, message_sid
+        )
+
+    def channel_metadata(
+        self, message_sid: str
+    ) -> _ConversationsV1ServiceMessageChannelMetadataResource:
+        return _ConversationsV1ServiceMessageChannelMetadataResource(
             self._t, self._svc, self._conv, message_sid
         )
 
@@ -2133,12 +2264,22 @@ class _ConversationsV1ServiceConversationWebhooksResource:
         configuration_url: str | None = None,
         configuration_method: HttpMethod | None = None,
         configuration_flow_sid: str | None = None,
+        configuration_filters: Sequence[str] | None = None,
+        configuration_triggers: Sequence[str] | None = None,
+        configuration_replay_after: int | None = None,
     ) -> ConversationsV1ServiceConversationScopedWebhook:
         body = CreateConversationsV1ServiceConversationScopedWebhookRequest(
             target=target,
             configuration_url=configuration_url,
             configuration_method=configuration_method,
             configuration_flow_sid=configuration_flow_sid,
+            configuration_filters=(
+                list(configuration_filters) if configuration_filters is not None else None
+            ),
+            configuration_triggers=(
+                list(configuration_triggers) if configuration_triggers is not None else None
+            ),
+            configuration_replay_after=configuration_replay_after,
         ).to_form()
         return ConversationsV1ServiceConversationScopedWebhook.model_validate(
             self._t.request("POST", self._root(), data=body)
@@ -2171,11 +2312,21 @@ class _ConversationsV1ServiceConversationWebhooksResource:
         configuration_url: str | None = None,
         configuration_method: HttpMethod | None = None,
         configuration_flow_sid: str | None = None,
+        configuration_filters: Sequence[str] | None = None,
+        configuration_triggers: Sequence[str] | None = None,
+        configuration_replay_after: int | None = None,
     ) -> ConversationsV1ServiceConversationScopedWebhook:
         body = UpdateConversationsV1ServiceConversationScopedWebhookRequest(
             configuration_url=configuration_url,
             configuration_method=configuration_method,
             configuration_flow_sid=configuration_flow_sid,
+            configuration_filters=(
+                list(configuration_filters) if configuration_filters is not None else None
+            ),
+            configuration_triggers=(
+                list(configuration_triggers) if configuration_triggers is not None else None
+            ),
+            configuration_replay_after=configuration_replay_after,
         ).to_form()
         return ConversationsV1ServiceConversationScopedWebhook.model_validate(
             self._t.request("POST", self._root(webhook_sid), data=body)
@@ -2341,7 +2492,7 @@ class _ConversationsV1ServiceRolesResource:
 
 
 class _ConversationsV1ServiceUserConversationsResource:
-    """``/v1/Services/{Sid}/Users/{UserSid}/Conversations`` (sync) — list only."""
+    """``/v1/Services/{Sid}/Users/{UserSid}/Conversations`` (sync)."""
 
     def __init__(self, transport: _ScopedTransport, service_sid: str, user_sid: str) -> None:
         self._t = transport
@@ -2365,6 +2516,31 @@ class _ConversationsV1ServiceUserConversationsResource:
                 params=_page_params(page=page, page_size=page_size, page_token=page_token),
             )
         )
+
+    def fetch(self, conversation_sid: str) -> ConversationsV1ServiceUserConversation:
+        return ConversationsV1ServiceUserConversation.model_validate(
+            self._t.request("GET", self._root(conversation_sid))
+        )
+
+    def update(
+        self,
+        conversation_sid: str,
+        *,
+        notification_level: Literal["default", "muted"] | None = None,
+        last_read_message_index: int | None = None,
+        last_read_timestamp: str | None = None,
+    ) -> ConversationsV1ServiceUserConversation:
+        body = UpdateConversationsV1ServiceUserConversationRequest(
+            notification_level=notification_level,
+            last_read_message_index=last_read_message_index,
+            last_read_timestamp=last_read_timestamp,
+        ).to_form()
+        return ConversationsV1ServiceUserConversation.model_validate(
+            self._t.request("POST", self._root(conversation_sid), data=body)
+        )
+
+    def delete(self, conversation_sid: str) -> None:
+        self._t.request("DELETE", self._root(conversation_sid))
 
 
 class _ServiceUserContext:
@@ -2752,6 +2928,31 @@ class _AsyncConversationsV1ServiceMessageReceiptsResource:
         )
 
 
+class _AsyncConversationsV1ServiceMessageChannelMetadataResource:
+    def __init__(
+        self, transport: _ScopedTransport, service_sid: str, conversation_sid: str, message_sid: str
+    ) -> None:
+        self._t = transport
+        self._svc = service_sid
+        self._conv = conversation_sid
+        self._msg = message_sid
+
+    async def fetch(self) -> ConversationsV1ConversationMessageChannelMetadata:
+        return ConversationsV1ConversationMessageChannelMetadata.model_validate(
+            await self._t.request(
+                "GET",
+                _service_root(
+                    self._svc,
+                    "Conversations",
+                    self._conv,
+                    "Messages",
+                    self._msg,
+                    "ChannelMetadata",
+                ),
+            )
+        )
+
+
 class _AsyncConversationsV1ServiceMessagesResource:
     def __init__(
         self, transport: _ScopedTransport, service_sid: str, conversation_sid: str
@@ -2821,6 +3022,13 @@ class _AsyncConversationsV1ServiceMessagesResource:
 
     def receipts(self, message_sid: str) -> _AsyncConversationsV1ServiceMessageReceiptsResource:
         return _AsyncConversationsV1ServiceMessageReceiptsResource(
+            self._t, self._svc, self._conv, message_sid
+        )
+
+    def channel_metadata(
+        self, message_sid: str
+    ) -> _AsyncConversationsV1ServiceMessageChannelMetadataResource:
+        return _AsyncConversationsV1ServiceMessageChannelMetadataResource(
             self._t, self._svc, self._conv, message_sid
         )
 
@@ -2915,12 +3123,22 @@ class _AsyncConversationsV1ServiceConversationWebhooksResource:
         configuration_url: str | None = None,
         configuration_method: HttpMethod | None = None,
         configuration_flow_sid: str | None = None,
+        configuration_filters: Sequence[str] | None = None,
+        configuration_triggers: Sequence[str] | None = None,
+        configuration_replay_after: int | None = None,
     ) -> ConversationsV1ServiceConversationScopedWebhook:
         body = CreateConversationsV1ServiceConversationScopedWebhookRequest(
             target=target,
             configuration_url=configuration_url,
             configuration_method=configuration_method,
             configuration_flow_sid=configuration_flow_sid,
+            configuration_filters=(
+                list(configuration_filters) if configuration_filters is not None else None
+            ),
+            configuration_triggers=(
+                list(configuration_triggers) if configuration_triggers is not None else None
+            ),
+            configuration_replay_after=configuration_replay_after,
         ).to_form()
         return ConversationsV1ServiceConversationScopedWebhook.model_validate(
             await self._t.request("POST", self._root(), data=body)
@@ -2953,11 +3171,21 @@ class _AsyncConversationsV1ServiceConversationWebhooksResource:
         configuration_url: str | None = None,
         configuration_method: HttpMethod | None = None,
         configuration_flow_sid: str | None = None,
+        configuration_filters: Sequence[str] | None = None,
+        configuration_triggers: Sequence[str] | None = None,
+        configuration_replay_after: int | None = None,
     ) -> ConversationsV1ServiceConversationScopedWebhook:
         body = UpdateConversationsV1ServiceConversationScopedWebhookRequest(
             configuration_url=configuration_url,
             configuration_method=configuration_method,
             configuration_flow_sid=configuration_flow_sid,
+            configuration_filters=(
+                list(configuration_filters) if configuration_filters is not None else None
+            ),
+            configuration_triggers=(
+                list(configuration_triggers) if configuration_triggers is not None else None
+            ),
+            configuration_replay_after=configuration_replay_after,
         ).to_form()
         return ConversationsV1ServiceConversationScopedWebhook.model_validate(
             await self._t.request("POST", self._root(webhook_sid), data=body)
@@ -3141,6 +3369,31 @@ class _AsyncConversationsV1ServiceUserConversationsResource:
                 params=_page_params(page=page, page_size=page_size, page_token=page_token),
             )
         )
+
+    async def fetch(self, conversation_sid: str) -> ConversationsV1ServiceUserConversation:
+        return ConversationsV1ServiceUserConversation.model_validate(
+            await self._t.request("GET", self._root(conversation_sid))
+        )
+
+    async def update(
+        self,
+        conversation_sid: str,
+        *,
+        notification_level: Literal["default", "muted"] | None = None,
+        last_read_message_index: int | None = None,
+        last_read_timestamp: str | None = None,
+    ) -> ConversationsV1ServiceUserConversation:
+        body = UpdateConversationsV1ServiceUserConversationRequest(
+            notification_level=notification_level,
+            last_read_message_index=last_read_message_index,
+            last_read_timestamp=last_read_timestamp,
+        ).to_form()
+        return ConversationsV1ServiceUserConversation.model_validate(
+            await self._t.request("POST", self._root(conversation_sid), data=body)
+        )
+
+    async def delete(self, conversation_sid: str) -> None:
+        await self._t.request("DELETE", self._root(conversation_sid))
 
 
 class _AsyncServiceUserContext:

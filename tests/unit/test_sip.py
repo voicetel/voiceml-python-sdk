@@ -83,7 +83,7 @@ def _credential_payload(sid: str = CR_SID) -> dict:
 def _provision_code_payload() -> dict:
     return {
         "sid": "PG" + "7" * 32,
-        "code": "AB12-CD34",
+        "code": "AB23-CDEF",
         "expires_at": "2027-01-21T10:00:00Z",
     }
 
@@ -383,7 +383,7 @@ def test_sip_credential_provision_code(httpx_mock: HTTPXMock):
     assert _form(request.content) == {"Domain": ["acme"]}
     assert request.headers["Idempotency-Key"] == "mint-1"
     assert code.sid == "PG" + "7" * 32
-    assert code.code == "AB12-CD34"
+    assert code.code == "AB23-CDEF"
     assert code.expires_at == "2027-01-21T10:00:00Z"
 
 
@@ -398,7 +398,7 @@ async def test_sip_credential_provision_code_async(httpx_mock: HTTPXMock):
             CR_SID, domain="acme"
         )
     assert _form(httpx_mock.get_request().content) == {"Domain": ["acme"]}
-    assert code.code == "AB12-CD34"
+    assert code.code == "AB23-CDEF"
 
 
 # --- SipIpAccessControlLists -----------------------------------------------

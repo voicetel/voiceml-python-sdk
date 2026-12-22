@@ -1086,7 +1086,7 @@ def test_conversations_v1_config_addresses_crud(httpx_mock: HTTPXMock):
     httpx_mock.add_response(
         method="GET",
         url=re.compile(rf"{re.escape(CONV)}/v1/Configuration/Addresses(\?.*)?$"),
-        json={"addresses": [_config_address_payload(sid)], "meta": _meta()},
+        json={"address_configurations": [_config_address_payload(sid)], "meta": _meta()},
     )
     httpx_mock.add_response(
         method="GET",

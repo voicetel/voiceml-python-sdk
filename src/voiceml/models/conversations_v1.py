@@ -87,6 +87,16 @@ class ConversationsV1ConversationMessageList(V1Page[ConversationsV1ConversationM
     messages: list[ConversationsV1ConversationMessage] = Field(default_factory=list)
 
 
+class ConversationsV1ConversationMessageChannelMetadata(_Base):
+    """Channel-specific data for a Conversation Message."""
+
+    conversation_sid: str | None = None
+    message_sid: str | None = None
+    type: str | None = None
+    data: dict[str, Any] | None = None
+    url: str | None = None
+
+
 class ConversationsV1ConversationParticipant(_Base):
     """A Participant in a Conversation (``MB…``).
 
@@ -122,7 +132,7 @@ class ConversationsV1ConversationMessageReceipt(_Base):
     message_sid: str | None = None
     channel_message_sid: str | None = None
     participant_sid: str | None = None
-    status: str | None = None
+    status: Literal["read", "failed", "delivered", "undelivered", "sent"] | str | None = None
     error_code: int | None = None
     date_created: str | None = None
     date_updated: str | None = None
@@ -261,7 +271,7 @@ class ConversationsV1ConfigAddress(_Base):
 
 class ConversationsV1ConfigAddressList(V1Page[ConversationsV1ConfigAddress]):
     product: ClassVar[Product] = "conversations"
-    addresses: list[ConversationsV1ConfigAddress] = Field(default_factory=list)
+    address_configurations: list[ConversationsV1ConfigAddress] = Field(default_factory=list)
 
 
 class ConversationsV1ParticipantConversation(_Base):
@@ -448,6 +458,8 @@ class CreateConversationsV1ConversationScopedWebhookRequest(_Request):
         default=None, alias="Configuration.Method"
     )
     configuration_flow_sid: str | None = Field(default=None, alias="Configuration.FlowSid")
+    configuration_filters: list[str] | None = Field(default=None, alias="Configuration.Filters")
+    configuration_triggers: list[str] | None = Field(default=None, alias="Configuration.Triggers")
     configuration_replay_after: int | None = Field(default=None, alias="Configuration.ReplayAfter")
 
 
@@ -459,6 +471,9 @@ class UpdateConversationsV1ConversationScopedWebhookRequest(_Request):
         default=None, alias="Configuration.Method"
     )
     configuration_flow_sid: str | None = Field(default=None, alias="Configuration.FlowSid")
+    configuration_filters: list[str] | None = Field(default=None, alias="Configuration.Filters")
+    configuration_triggers: list[str] | None = Field(default=None, alias="Configuration.Triggers")
+    configuration_replay_after: int | None = Field(default=None, alias="Configuration.ReplayAfter")
 
 
 class CreateConversationsV1RoleRequest(_Request):
@@ -698,7 +713,7 @@ class ConversationsV1ServiceConversationMessageReceipt(_Base):
     message_sid: str | None = None
     channel_message_sid: str | None = None
     participant_sid: str | None = None
-    status: str | None = None
+    status: Literal["read", "failed", "delivered", "undelivered", "sent"] | str | None = None
     error_code: int | None = None
     date_created: str | None = None
     date_updated: str | None = None
@@ -1005,6 +1020,9 @@ class CreateConversationsV1ServiceConversationScopedWebhookRequest(_Request):
         default=None, alias="Configuration.Method"
     )
     configuration_flow_sid: str | None = Field(default=None, alias="Configuration.FlowSid")
+    configuration_filters: list[str] | None = Field(default=None, alias="Configuration.Filters")
+    configuration_triggers: list[str] | None = Field(default=None, alias="Configuration.Triggers")
+    configuration_replay_after: int | None = Field(default=None, alias="Configuration.ReplayAfter")
 
 
 class UpdateConversationsV1ServiceConversationScopedWebhookRequest(_Request):
@@ -1015,6 +1033,9 @@ class UpdateConversationsV1ServiceConversationScopedWebhookRequest(_Request):
         default=None, alias="Configuration.Method"
     )
     configuration_flow_sid: str | None = Field(default=None, alias="Configuration.FlowSid")
+    configuration_filters: list[str] | None = Field(default=None, alias="Configuration.Filters")
+    configuration_triggers: list[str] | None = Field(default=None, alias="Configuration.Triggers")
+    configuration_replay_after: int | None = Field(default=None, alias="Configuration.ReplayAfter")
 
 
 class CreateConversationsV1ServiceRoleRequest(_Request):
@@ -1046,6 +1067,16 @@ class UpdateConversationsV1ServiceUserRequest(_Request):
     friendly_name: str | None = Field(default=None, alias="FriendlyName")
     attributes: str | None = Field(default=None, alias="Attributes")
     role_sid: str | None = Field(default=None, alias="RoleSid")
+
+
+class UpdateConversationsV1ServiceUserConversationRequest(_Request):
+    """Body for a service-scoped User Conversation update."""
+
+    notification_level: Literal["default", "muted"] | None = Field(
+        default=None, alias="NotificationLevel"
+    )
+    last_read_message_index: int | None = Field(default=None, alias="LastReadMessageIndex")
+    last_read_timestamp: str | None = Field(default=None, alias="LastReadTimestamp")
 
 
 class CreateConversationsV1ServiceConversationWithParticipantsRequest(_Request):
