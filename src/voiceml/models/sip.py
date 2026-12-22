@@ -139,6 +139,18 @@ class SipCredentialListPage(Page[SipCredential]):
     credentials: list[SipCredential] = Field(default_factory=list)
 
 
+class SipProvisionCode(_Base):
+    """Single-use device provisioning activation code for one SIP Credential.
+
+    Returned once by ``provision_code``; only its expiry is stored alongside
+    the redeemed device configuration.
+    """
+
+    sid: str | None = None
+    code: str | None = None
+    expires_at: str | None = None
+
+
 class SipIpAccessControlList(_Base):
     """A named bag of CIDR-bound IP addresses — Twilio-compatible ``AL…``."""
 
@@ -317,6 +329,16 @@ class UpdateSipCredentialRequest(_Request):
     """
 
     password: str = Field(alias="Password")
+
+
+class CreateSipProvisionCodeRequest(_Request):
+    """Body for ``POST .../Credentials/{Sid}/ProvisionCodes.json``.
+
+    ``Domain`` is the provisioning label under ``vml.voice.tel`` (bare label
+    or the full ``<label>.vml.voice.tel`` name).
+    """
+
+    domain: str = Field(alias="Domain")
 
 
 class CreateSipIpAccessControlListRequest(_Request):

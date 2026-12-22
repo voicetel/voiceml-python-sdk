@@ -80,6 +80,14 @@ def _credential_payload(sid: str = CR_SID) -> dict:
     }
 
 
+def _provision_code_payload() -> dict:
+    return {
+        "sid": "PG" + "7" * 32,
+        "code": "AB12-CD34",
+        "expires_at": "2027-01-21T10:00:00Z",
+    }
+
+
 def _ipacl_payload(sid: str = ACL_SID) -> dict:
     return {
         "sid": sid,
@@ -359,6 +367,38 @@ def test_sip_credentials_delete(httpx_mock: HTTPXMock):
     httpx_mock.add_response(method="DELETE", url=url, status_code=204)
     with Client(account_sid=ACCOUNT_SID, api_key=API_KEY) as c:
         c.sip.credential_lists.credentials(CL_SID).delete(CR_SID)
+
+
+def test_sip_credential_provision_code(httpx_mock: HTTPXMock):
+    url = (
+        f"{BASE}/2010-04-01/Accounts/{ACCOUNT_SID}/SIP/CredentialLists/{CL_SID}"
+        f"/Credentials/{CR_SID}/ProvisionCodes.json"
+    )
+    httpx_mock.add_response(method="POST", url=url, json=_provision_code_payload(), status_code=201)
+    with Client(account_sid=ACCOUNT_SID, api_key=API_KEY) as c:
+        code = c.sip.credential_lists.credentials(CL_SID).provision_code(
+            CR_SID, domain="acme", idempotency_key="mint-1"
+        )
+    request = httpx_mock.get_request()
+    assert _form(request.content) == {"Domain": ["acme"]}
+    assert request.headers["Idempotency-Key"] == "mint-1"
+    assert code.sid == "PG" + "7" * 32
+    assert code.code == "AB12-CD34"
+    assert code.expires_at == "2027-01-21T10:00:00Z"
+
+
+async def test_sip_credential_provision_code_async(httpx_mock: HTTPXMock):
+    url = (
+        f"{BASE}/2010-04-01/Accounts/{ACCOUNT_SID}/SIP/CredentialLists/{CL_SID}"
+        f"/Credentials/{CR_SID}/ProvisionCodes.json"
+    )
+    httpx_mock.add_response(method="POST", url=url, json=_provision_code_payload(), status_code=201)
+    async with AsyncClient(account_sid=ACCOUNT_SID, api_key=API_KEY) as c:
+        code = await c.sip.credential_lists.credentials(CL_SID).provision_code(
+            CR_SID, domain="acme"
+        )
+    assert _form(httpx_mock.get_request().content) == {"Domain": ["acme"]}
+    assert code.code == "AB12-CD34"
 
 
 # --- SipIpAccessControlLists -----------------------------------------------
