@@ -35,6 +35,7 @@ from ..models import (
     CreateSipIpAccessControlListMappingRequest,
     CreateSipIpAccessControlListRequest,
     CreateSipIpAddressRequest,
+    CreateSipProvisionCodeRequest,
     SipCredential,
     SipCredentialList,
     SipCredentialListList,
@@ -53,6 +54,7 @@ from ..models import (
     SipIpAccessControlListMappingList,
     SipIpAddress,
     SipIpAddressList,
+    SipProvisionCode,
     SipRegistration,
     SipRegistrationList,
     UpdateSipCredentialListRequest,
@@ -561,6 +563,24 @@ class _SipCredentialsResource(Resource):
 
     def delete(self, credential_sid: str) -> None:
         self._t.request("DELETE", self._root(credential_sid))
+
+    def provision_code(
+        self,
+        credential_sid: str,
+        *,
+        domain: str,
+        idempotency_key: str | None = None,
+    ) -> SipProvisionCode:
+        """Mint a single-use 30-day activation code for a SIP device."""
+        body = CreateSipProvisionCodeRequest(domain=domain).to_form()
+        return SipProvisionCode.model_validate(
+            self._t.request(
+                "POST",
+                self._root(credential_sid, "ProvisionCodes"),
+                data=body,
+                headers=idempotency_headers(idempotency_key),
+            )
+        )
 
 
 class SipCredentialListsResource(Resource):
@@ -1227,6 +1247,24 @@ class _AsyncSipCredentialsResource(AsyncResource):
 
     async def delete(self, credential_sid: str) -> None:
         await self._t.request("DELETE", self._root(credential_sid))
+
+    async def provision_code(
+        self,
+        credential_sid: str,
+        *,
+        domain: str,
+        idempotency_key: str | None = None,
+    ) -> SipProvisionCode:
+        """Mint a single-use 30-day activation code for a SIP device."""
+        body = CreateSipProvisionCodeRequest(domain=domain).to_form()
+        return SipProvisionCode.model_validate(
+            await self._t.request(
+                "POST",
+                self._root(credential_sid, "ProvisionCodes"),
+                data=body,
+                headers=idempotency_headers(idempotency_key),
+            )
+        )
 
 
 class SipCredentialListsAsyncResource(AsyncResource):
