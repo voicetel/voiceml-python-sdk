@@ -133,6 +133,8 @@ from ..models import (
 from ..models.calls import HttpMethod
 from ._base import path
 
+ServiceBindingType = Literal["apn", "gcm", "fcm", "twilsock"]
+
 # ---------------------------------------------------------------------------
 # Shared helpers
 # ---------------------------------------------------------------------------
@@ -2635,8 +2637,8 @@ class _ConversationsV1ServiceBindingsResource:
     def list(
         self,
         *,
-        binding_type: Literal["apn", "gcm", "fcm", "twilsock"] | None = None,
-        identity: str | None = None,
+        binding_type: ServiceBindingType | list[ServiceBindingType] | None = None,
+        identity: str | list[str] | None = None,
         page: int | None = None,
         page_size: int | None = None,
         page_token: str | None = None,
@@ -3484,8 +3486,8 @@ class _AsyncConversationsV1ServiceBindingsResource:
     async def list(
         self,
         *,
-        binding_type: Literal["apn", "gcm", "fcm", "twilsock"] | None = None,
-        identity: str | None = None,
+        binding_type: ServiceBindingType | list[ServiceBindingType] | None = None,
+        identity: str | list[str] | None = None,
         page: int | None = None,
         page_size: int | None = None,
         page_token: str | None = None,

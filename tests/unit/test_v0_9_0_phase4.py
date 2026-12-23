@@ -591,7 +591,7 @@ def test_phase4_service_bindings_list_fetch_delete(httpx_mock: HTTPXMock):
     )
     with Client(account_sid=ACCOUNT_SID, api_key=API_KEY) as c:
         bindings = c.conversations_v1.services(SVC_SID).bindings
-        listed = bindings.list(binding_type="apn", identity="alice", page_size=5)
+        listed = bindings.list(binding_type=["apn", "gcm"], identity=["alice", "bob"], page_size=5)
         fetched = bindings.fetch(sid)
         bindings.delete(sid)
     assert len(listed.bindings) == 1
@@ -599,7 +599,9 @@ def test_phase4_service_bindings_list_fetch_delete(httpx_mock: HTTPXMock):
 
     q = httpx_mock.get_requests()[0].url.query.decode()
     assert "BindingType=apn" in q
+    assert "BindingType=gcm" in q
     assert "Identity=alice" in q
+    assert "Identity=bob" in q
     assert "PageSize=5" in q
 
 
