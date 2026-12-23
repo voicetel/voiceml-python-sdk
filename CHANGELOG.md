@@ -3,6 +3,20 @@
 All notable changes to the VoiceML Python SDK are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.9.17] - 2026-12-22
+
+This release includes the canonical 0.9.17 API changes.
+
+### Changed
+
+- Archive deletion (`DELETE /v1/Archives/{Date}/Calls/{Sid}`) is documented as
+  asynchronous: a 204 acknowledges the deletion and the archive files are
+  rewritten asynchronously.
+- `DELETE /v1/Archives/{Date}/Calls/{Sid}` now documents a 503 response when
+  archive deletion is not configured on the deployment.
+- `GET /v1/Exports/Calls/Days` now documents a 404 response when the deployment
+  has no exported-day store.
+
 ## [0.9.16] - 2026-12-22
 
 This release includes the canonical 0.9.14, 0.9.15 and 0.9.16 API changes.
