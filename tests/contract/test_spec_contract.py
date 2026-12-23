@@ -38,7 +38,7 @@ def report(which: Which) -> H.Report:
 
 
 def test_spec_fixture_is_the_full_public_spec() -> None:
-    assert H.load_spec()["info"]["version"] == "0.9.17"
+    assert H.load_spec()["info"]["version"] == "0.9.18"
     assert len(H.load_spec()["paths"]) == 201
     assert len(H.build_ops()) == 355
     assert sum("Idempotency-Key" in op.header_params for op in H.build_ops()) == 55

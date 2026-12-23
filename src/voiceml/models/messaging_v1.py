@@ -51,6 +51,8 @@ class MessagingService(_Base):
     usecase: str | None = None
     use_inbound_webhook_on_number: bool | None = None
     advanced_opt_out: bool | None = None
+    links: dict[str, str] | None = None
+    us_app_to_person_registered: bool | None = None
 
 
 class MessagingServiceList(V1Page[MessagingService]):
