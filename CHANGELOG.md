@@ -3,6 +3,13 @@
 All notable changes to the VoiceML Python SDK are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Changed
+
+- Run lint, packaging, and tests on Python 3.14 while retaining the Python 3.10
+  floor and the existing 3.10–3.13 test matrix.
+
 ## [0.9.18] - 2026-12-23
 
 This release includes the canonical 0.9.18 API changes.
