@@ -8,9 +8,10 @@ from __future__ import annotations
 
 from urllib.parse import parse_qs
 
+import pytest
 from pytest_httpx import HTTPXMock
 
-from voiceml import AsyncClient, Client
+from voiceml import AsyncClient, Client, NotFoundError
 
 ACCOUNT_SID = "AC" + "f" * 32
 API_KEY = "secret-key-1234"
@@ -23,6 +24,7 @@ CR_SID = "CR" + "3" * 32
 ACL_SID = "AL" + "4" * 32
 IP_SID = "IP" + "5" * 32
 MAPPING_SID = "CL" + "9" * 32  # mappings echo the bound resource sid
+PROVISION_CODE_SID = "PG" + "7" * 32
 
 
 def _form(content: bytes) -> dict[str, list[str]]:
@@ -399,6 +401,61 @@ async def test_sip_credential_provision_code_async(httpx_mock: HTTPXMock):
         )
     assert _form(httpx_mock.get_request().content) == {"Domain": ["acme"]}
     assert code.code == "AB23-CDEF"
+
+
+def test_sip_credential_delete_provision_code(httpx_mock: HTTPXMock):
+    url = (
+        f"{BASE}/2010-04-01/Accounts/{ACCOUNT_SID}/SIP/CredentialLists/{CL_SID}"
+        f"/Credentials/{CR_SID}/ProvisionCodes/{PROVISION_CODE_SID}.json"
+    )
+    httpx_mock.add_response(method="DELETE", url=url, status_code=204)
+    with Client(account_sid=ACCOUNT_SID, api_key=API_KEY) as c:
+        result = c.sip.credential_lists.credentials(CL_SID).delete_provision_code(
+            CR_SID, PROVISION_CODE_SID
+        )
+    request = httpx_mock.get_request()
+    assert result is None
+    assert request.content == b""
+    assert "Idempotency-Key" not in request.headers
+
+
+async def test_sip_credential_delete_provision_code_async(httpx_mock: HTTPXMock):
+    url = (
+        f"{BASE}/2010-04-01/Accounts/{ACCOUNT_SID}/SIP/CredentialLists/{CL_SID}"
+        f"/Credentials/{CR_SID}/ProvisionCodes/{PROVISION_CODE_SID}.json"
+    )
+    httpx_mock.add_response(method="DELETE", url=url, status_code=204)
+    async with AsyncClient(account_sid=ACCOUNT_SID, api_key=API_KEY) as c:
+        result = await c.sip.credential_lists.credentials(CL_SID).delete_provision_code(
+            CR_SID, PROVISION_CODE_SID
+        )
+    assert result is None
+    assert httpx_mock.get_request().content == b""
+
+
+def test_sip_credential_delete_provision_code_not_found(httpx_mock: HTTPXMock):
+    url = (
+        f"{BASE}/2010-04-01/Accounts/{ACCOUNT_SID}/SIP/CredentialLists/{CL_SID}"
+        f"/Credentials/{CR_SID}/ProvisionCodes/{PROVISION_CODE_SID}.json"
+    )
+    httpx_mock.add_response(
+        method="DELETE",
+        url=url,
+        status_code=404,
+        json={
+            "code": 20404,
+            "message": "The requested provisioning grant was not found",
+            "more_info": "https://www.twilio.com/docs/errors/20404",
+            "status": 404,
+        },
+    )
+    with Client(account_sid=ACCOUNT_SID, api_key=API_KEY) as c:
+        with pytest.raises(NotFoundError) as exc_info:
+            c.sip.credential_lists.credentials(CL_SID).delete_provision_code(
+                CR_SID, PROVISION_CODE_SID
+            )
+    assert exc_info.value.status_code == 404
+    assert exc_info.value.code == 20404
 
 
 # --- SipIpAccessControlLists -----------------------------------------------
