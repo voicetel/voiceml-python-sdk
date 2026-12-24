@@ -582,6 +582,10 @@ class _SipCredentialsResource(Resource):
             )
         )
 
+    def delete_provision_code(self, credential_sid: str, provision_code_sid: str) -> None:
+        """Revoke a device provisioning activation code."""
+        self._t.request("DELETE", self._root(credential_sid, "ProvisionCodes", provision_code_sid))
+
 
 class SipCredentialListsResource(Resource):
     """Operations on ``/SIP/CredentialLists``."""
@@ -1264,6 +1268,12 @@ class _AsyncSipCredentialsResource(AsyncResource):
                 data=body,
                 headers=idempotency_headers(idempotency_key),
             )
+        )
+
+    async def delete_provision_code(self, credential_sid: str, provision_code_sid: str) -> None:
+        """Revoke a device provisioning activation code."""
+        await self._t.request(
+            "DELETE", self._root(credential_sid, "ProvisionCodes", provision_code_sid)
         )
 
 

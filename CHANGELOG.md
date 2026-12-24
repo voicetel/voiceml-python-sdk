@@ -10,6 +10,27 @@ All notable changes to the VoiceML Python SDK are documented here. The format fo
 - Run lint, packaging, and tests on Python 3.14 while retaining the Python 3.10
   floor and the existing 3.10–3.13 test matrix.
 
+## [0.9.20] - 2026-12-24
+
+This release includes the canonical 0.9.20 API changes.
+
+### Added
+
+- `client.sip.credential_lists.credentials(list_sid).delete_provision_code(credential_sid, provision_code_sid)`
+  and its async counterpart revoke a device provisioning activation code with
+  `DELETE /2010-04-01/Accounts/{AccountSid}/SIP/CredentialLists/{CredentialListSid}/Credentials/{Sid}/ProvisionCodes/{ProvisionCodeSid}.json`.
+  The operation sends no request body and returns no content on 204. Revocation
+  does not rotate the SIP password or disconnect a phone that already redeemed
+  the code; unknown, foreign, mismatched and already-revoked grants raise the
+  canonical `NotFoundError`.
+
+### Changed
+
+- Synchronized the vendored public OpenAPI fixture with canonical 0.9.20
+  (canonical snapshot SHA-256 `7f67ea08224056f2c0c42935ed27a88c308690185a56cbe253c75d6408599dda`;
+  vendored fixture SHA-256 `d1db8af1c775f0d4820dc42275024baf17533f60e616cb04aa92a5752fbf0260`),
+  covering 202 paths and 356 operations.
+
 ## [0.9.19] - 2026-12-23
 
 This release includes the canonical 0.9.19 API changes.
