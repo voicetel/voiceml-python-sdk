@@ -410,6 +410,21 @@ from .voice_v1 import (
     VoiceV1SourceIpMapping,
     VoiceV1SourceIpMappingList,
 )
+from .voice_v2_recording_configurations import (
+    VoiceV2RecordingCallback,
+    VoiceV2RecordingCallbackInput,
+    VoiceV2RecordingCompositionPolicy,
+    VoiceV2RecordingCompositionPolicyInput,
+    VoiceV2RecordingConfiguration,
+    VoiceV2RecordingConfigurationInput,
+    VoiceV2RecordingConfigurationList,
+    VoiceV2RecordingConfigurationListMeta,
+    VoiceV2RecordingConfigurationObject,
+    VoiceV2RecordingFeature,
+    VoiceV2RecordingFeatureInput,
+    VoiceV2RecordingMediaTransformation,
+    VoiceV2RecordingMediaTransformationInput,
+)
 
 __all__ = [
     "Account",
@@ -760,4 +775,17 @@ __all__ = [
     "VoiceV1Meta",
     "VoiceV1SourceIpMapping",
     "VoiceV1SourceIpMappingList",
+    "VoiceV2RecordingCallback",
+    "VoiceV2RecordingCallbackInput",
+    "VoiceV2RecordingCompositionPolicy",
+    "VoiceV2RecordingCompositionPolicyInput",
+    "VoiceV2RecordingConfiguration",
+    "VoiceV2RecordingConfigurationInput",
+    "VoiceV2RecordingConfigurationList",
+    "VoiceV2RecordingConfigurationListMeta",
+    "VoiceV2RecordingConfigurationObject",
+    "VoiceV2RecordingFeature",
+    "VoiceV2RecordingFeatureInput",
+    "VoiceV2RecordingMediaTransformationInput",
+    "VoiceV2RecordingMediaTransformation",
 ]

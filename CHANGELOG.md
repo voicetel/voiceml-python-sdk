@@ -10,6 +10,26 @@ All notable changes to the VoiceML Python SDK are documented here. The format fo
 - Run lint, packaging, and tests on Python 3.14 while retaining the Python 3.10
   floor and the existing 3.10–3.13 test matrix.
 
+## [0.9.21] - 2026-12-25
+
+This release includes the canonical 0.9.21 API changes.
+
+### Added
+
+- `client.voice_v2_recording_configurations` (`VoiceV2RecordingConfigurationsResource`)
+  and its async counterpart with `create`, `fetch` (by id or `unique_name`), `list`
+  (`page_size`/`page_token` -> `pageSize`/`pageToken`, `{content, meta}` response),
+  `update` (PUT full replace) and `delete` for `/v2/Configurations/Recording` and
+  `/v2/Configurations/Recording/{IdOrUniqueName}` (`voice.v2.recordingConfigurations.*`)
+  on the default host with JSON bodies.
+
+### Changed
+
+- Synchronized the vendored public OpenAPI fixture with canonical 0.9.21
+  (canonical snapshot SHA-256 `08a01232fad6d3ee6d64f2e942b57b9b8e1de25ea8f6cac6e9dbee6640c07018`;
+  vendored fixture SHA-256 `dc90b51a09f7e524ef03901327b356a29221bc6bad7427c14e0e2e88228a5c69`),
+  covering 204 paths and 361 operations.
+
 ## [0.9.20] - 2026-12-24
 
 This release includes the canonical 0.9.20 API changes.

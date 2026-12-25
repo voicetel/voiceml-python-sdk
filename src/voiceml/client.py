@@ -65,6 +65,8 @@ from .resources import (
     UsageRecordsResource,
     VoiceV1AsyncResource,
     VoiceV1Resource,
+    VoiceV2RecordingConfigurationsAsyncResource,
+    VoiceV2RecordingConfigurationsResource,
 )
 from .resources._base import next_page_url
 
@@ -203,6 +205,9 @@ class Client(_ClientBase):
         self.sip = SipResource(self._transport)
         self.routes_v2 = RoutesV2Resource(self._transport)
         self.voice_v1 = VoiceV1Resource(self._transport)
+        self.voice_v2_recording_configurations = VoiceV2RecordingConfigurationsResource(
+            self._transport
+        )
         self.conversations_v1 = ConversationsV1Resource(conversations_transport)
         self.assistants_v1 = AssistantsV1Resource(self._transport)
         self.monitor_v1 = MonitorV1Resource(self._transport)
@@ -305,6 +310,9 @@ class AsyncClient(_ClientBase):
         self.sip = SipAsyncResource(self._transport)
         self.routes_v2 = RoutesV2AsyncResource(self._transport)
         self.voice_v1 = VoiceV1AsyncResource(self._transport)
+        self.voice_v2_recording_configurations = VoiceV2RecordingConfigurationsAsyncResource(
+            self._transport
+        )
         self.conversations_v1 = ConversationsV1AsyncResource(conversations_transport)
         self.assistants_v1 = AssistantsV1AsyncResource(self._transport)
         self.monitor_v1 = MonitorV1AsyncResource(self._transport)
