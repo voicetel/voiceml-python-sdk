@@ -44,6 +44,10 @@ from .sip import SipAsyncResource, SipResource
 from .transcriptions import TranscriptionsAsyncResource, TranscriptionsResource
 from .usage import UsageRecordsAsyncResource, UsageRecordsResource
 from .voice_v1 import VoiceV1AsyncResource, VoiceV1Resource
+from .voice_v2_recording_configurations import (
+    VoiceV2RecordingConfigurationsAsyncResource,
+    VoiceV2RecordingConfigurationsResource,
+)
 
 __all__ = [
     "AccountsAsyncResource",
@@ -96,4 +100,6 @@ __all__ = [
     "UsageRecordsResource",
     "VoiceV1AsyncResource",
     "VoiceV1Resource",
+    "VoiceV2RecordingConfigurationsAsyncResource",
+    "VoiceV2RecordingConfigurationsResource",
 ]
