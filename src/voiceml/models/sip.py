@@ -151,6 +151,23 @@ class SipProvisionCode(_Base):
     expires_at: str | None = None
 
 
+class SipMessageWaiting(_Base):
+    """A SIP Domain user's voicemail counts (RFC 3842 message-waiting lamp).
+
+    ``messages_waiting`` is true when ``new_messages`` > 0. VoiceML extension
+    (#833); Twilio has no message-waiting indication for SIP registrations.
+    """
+
+    account_sid: str
+    domain_sid: str
+    username: str
+    new_messages: int
+    old_messages: int
+    messages_waiting: bool
+    date_updated: str
+    uri: str
+
+
 class SipIpAccessControlList(_Base):
     """A named bag of CIDR-bound IP addresses — Twilio-compatible ``AL…``."""
 
@@ -299,6 +316,23 @@ class UpdateSipDomainRecordingRequest(_Request):
     def _mode_or_trim(self) -> UpdateSipDomainRecordingRequest:
         if self.mode is None and self.trim is None:
             raise ValueError("Mode or Trim is required")
+        return self
+
+
+class UpdateSipMessageWaitingRequest(_Request):
+    """Body for ``POST /SIP/Domains/{DomainSid}/MessageWaiting/{Username}.json``.
+
+    At least one count is required; each is a whole number 0-99999. An
+    omitted count keeps its stored value (0 the first time).
+    """
+
+    new_messages: int | None = Field(default=None, alias="NewMessages", ge=0, le=99999)
+    old_messages: int | None = Field(default=None, alias="OldMessages", ge=0, le=99999)
+
+    @model_validator(mode="after")
+    def _at_least_one_count(self) -> UpdateSipMessageWaitingRequest:
+        if self.new_messages is None and self.old_messages is None:
+            raise ValueError("NewMessages or OldMessages is required")
         return self
 
 

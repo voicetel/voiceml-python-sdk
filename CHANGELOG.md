@@ -10,6 +10,28 @@ All notable changes to the VoiceML Python SDK are documented here. The format fo
 - Run lint, packaging, and tests on Python 3.14 while retaining the Python 3.10
   floor and the existing 3.10–3.13 test matrix.
 
+## [0.9.22] - 2026-12-26
+
+This release includes the canonical 0.9.22 API changes.
+
+### Added
+
+- `SipMessageWaiting` and `UpdateSipMessageWaitingRequest`, with
+  `client.sip.domains.message_waiting(domain_sid, username)`
+  (`_SipDomainMessageWaitingResource` / async) exposing `fetch`, `update`
+  (`NewMessages`/`OldMessages` form fields, whole numbers 0-99999, at least
+  one) and `delete` for
+  `/2010-04-01/Accounts/{AccountSid}/SIP/Domains/{DomainSid}/MessageWaiting/{Username}.json`
+  (`sip_message_waiting.fetch`, `sip_message_waiting.update`,
+  `sip_message_waiting.delete`).
+
+### Changed
+
+- Synchronized the vendored public OpenAPI fixture with canonical 0.9.22
+  (canonical snapshot SHA-256 `3c3a1f2c93ff9c1ac8c3fd2fec95cdf1da0bf1ed0627dbb9bba347ac02886266`;
+  vendored fixture SHA-256 `2475aaa684b36d134e0a7fec817b881ef3a1d55ff48561fa0ebdf1d6db12624b`),
+  covering 205 paths and 364 operations.
+
 ## [0.9.21] - 2026-12-25
 
 This release includes the canonical 0.9.21 API changes.

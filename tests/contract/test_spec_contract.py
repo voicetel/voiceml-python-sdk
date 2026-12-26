@@ -10,7 +10,7 @@ each recorded request is matched against the vendored OpenAPI document:
 * the host is the product host for the operation's tag;
 * ``Authorization`` is present exactly when the operation's ``security`` requires it.
 
-It also asserts that every operation in the spec is reachable (361/361).
+It also asserts that every operation in the spec is reachable (364/364).
 """
 
 from __future__ import annotations
@@ -38,9 +38,9 @@ def report(which: Which) -> H.Report:
 
 
 def test_spec_fixture_is_the_full_public_spec() -> None:
-    assert H.load_spec()["info"]["version"] == "0.9.21"
-    assert len(H.load_spec()["paths"]) == 204
-    assert len(H.build_ops()) == 361
+    assert H.load_spec()["info"]["version"] == "0.9.22"
+    assert len(H.load_spec()["paths"]) == 205
+    assert len(H.build_ops()) == 364
     assert sum("Idempotency-Key" in op.header_params for op in H.build_ops()) == 55
 
 
@@ -53,7 +53,7 @@ def test_every_spec_operation_is_reachable(which: Which) -> None:
         if op.op_id not in covered and op.op_id not in UNCOVERABLE_OPS
     )
     assert missing == [], f"{len(missing)} spec operations have no SDK method"
-    assert len(covered) == 361
+    assert len(covered) == 364
 
 
 @pytest.mark.parametrize("which", ["sync", "async"])
