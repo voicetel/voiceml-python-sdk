@@ -332,6 +332,7 @@ from .sip import (
     SipIpAccessControlListMappingList,
     SipIpAddress,
     SipIpAddressList,
+    SipMessageWaiting,
     SipProvisionCode,
     SipRegistration,
     SipRegistrationActiveCall,
@@ -343,6 +344,7 @@ from .sip import (
     UpdateSipDomainRequest,
     UpdateSipIpAccessControlListRequest,
     UpdateSipIpAddressRequest,
+    UpdateSipMessageWaitingRequest,
 )
 from .siprec import (
     SiprecSession,
@@ -672,6 +674,7 @@ __all__ = [
     "SipIpAccessControlListMappingList",
     "SipIpAddress",
     "SipIpAddressList",
+    "SipMessageWaiting",
     "SipProvisionCode",
     "SipRegistration",
     "SipRegistrationActiveCall",
@@ -741,6 +744,7 @@ __all__ = [
     "UpdateSipDomainRequest",
     "UpdateSipIpAccessControlListRequest",
     "UpdateSipIpAddressRequest",
+    "UpdateSipMessageWaitingRequest",
     "UpdateVoiceV1ByocTrunkRequest",
     "UpdateVoiceV1ConnectionPolicyRequest",
     "UpdateVoiceV1ConnectionPolicyTargetRequest",

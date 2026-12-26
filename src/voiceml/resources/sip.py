@@ -54,6 +54,7 @@ from ..models import (
     SipIpAccessControlListMappingList,
     SipIpAddress,
     SipIpAddressList,
+    SipMessageWaiting,
     SipProvisionCode,
     SipRegistration,
     SipRegistrationList,
@@ -63,6 +64,7 @@ from ..models import (
     UpdateSipDomainRequest,
     UpdateSipIpAccessControlListRequest,
     UpdateSipIpAddressRequest,
+    UpdateSipMessageWaitingRequest,
 )
 from ..models.calls import HttpMethod
 from ._base import AsyncResource, Resource, idempotency_headers
@@ -351,6 +353,37 @@ class _SipDomainRecordingResource(Resource):
         return SipDomainRecording.model_validate(self._t.request("POST", self._root(), data=body))
 
 
+class _SipDomainMessageWaitingResource(Resource):
+    """Voicemail message-waiting counts for one SIP Domain user."""
+
+    def __init__(
+        self, transport: Transport | _ScopedTransport, domain_sid: str, username: str
+    ) -> None:
+        super().__init__(transport)
+        self._domain_sid = domain_sid
+        self._username = username
+
+    def _root(self) -> str:
+        return self._path("SIP", "Domains", self._domain_sid, "MessageWaiting", self._username)
+
+    def fetch(self) -> SipMessageWaiting:
+        return SipMessageWaiting.model_validate(self._t.request("GET", self._root()))
+
+    def update(
+        self,
+        *,
+        new_messages: int | None = None,
+        old_messages: int | None = None,
+    ) -> SipMessageWaiting:
+        body = UpdateSipMessageWaitingRequest(
+            new_messages=new_messages, old_messages=old_messages
+        ).to_form()
+        return SipMessageWaiting.model_validate(self._t.request("POST", self._root(), data=body))
+
+    def delete(self) -> None:
+        self._t.request("DELETE", self._root())
+
+
 class SipDomainsResource(Resource):
     """Operations on ``/SIP/Domains``."""
 
@@ -360,6 +393,9 @@ class SipDomainsResource(Resource):
 
     def recording(self, domain_sid: str) -> _SipDomainRecordingResource:
         return _SipDomainRecordingResource(self._t, domain_sid)
+
+    def message_waiting(self, domain_sid: str, username: str) -> _SipDomainMessageWaitingResource:
+        return _SipDomainMessageWaitingResource(self._t, domain_sid, username)
 
     def list(
         self,
@@ -1035,6 +1071,39 @@ class _SipDomainRecordingAsyncResource(AsyncResource):
         )
 
 
+class _SipDomainMessageWaitingAsyncResource(AsyncResource):
+    """Voicemail message-waiting counts for one SIP Domain user (async)."""
+
+    def __init__(
+        self, transport: AsyncTransport | _ScopedTransport, domain_sid: str, username: str
+    ) -> None:
+        super().__init__(transport)
+        self._domain_sid = domain_sid
+        self._username = username
+
+    def _root(self) -> str:
+        return self._path("SIP", "Domains", self._domain_sid, "MessageWaiting", self._username)
+
+    async def fetch(self) -> SipMessageWaiting:
+        return SipMessageWaiting.model_validate(await self._t.request("GET", self._root()))
+
+    async def update(
+        self,
+        *,
+        new_messages: int | None = None,
+        old_messages: int | None = None,
+    ) -> SipMessageWaiting:
+        body = UpdateSipMessageWaitingRequest(
+            new_messages=new_messages, old_messages=old_messages
+        ).to_form()
+        return SipMessageWaiting.model_validate(
+            await self._t.request("POST", self._root(), data=body)
+        )
+
+    async def delete(self) -> None:
+        await self._t.request("DELETE", self._root())
+
+
 class SipDomainsAsyncResource(AsyncResource):
     def __init__(self, transport: AsyncTransport | _ScopedTransport) -> None:
         super().__init__(transport)
@@ -1042,6 +1111,11 @@ class SipDomainsAsyncResource(AsyncResource):
 
     def recording(self, domain_sid: str) -> _SipDomainRecordingAsyncResource:
         return _SipDomainRecordingAsyncResource(self._t, domain_sid)
+
+    def message_waiting(
+        self, domain_sid: str, username: str
+    ) -> _SipDomainMessageWaitingAsyncResource:
+        return _SipDomainMessageWaitingAsyncResource(self._t, domain_sid, username)
 
     async def list(
         self,

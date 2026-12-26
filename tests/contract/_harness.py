@@ -659,6 +659,7 @@ def request_model_enum_issues() -> list[str]:
 CLIENT_SIDE_REQUIRED: dict[str, str] = {
     "messages.create": "Body or MediaUrl is required (spec: Body required unless MediaUrl)",
     "sip.domains.recording().update": "Mode or Trim is required by the canonical description",
+    "sip.domains.message_waiting().update": "NewMessages or OldMessages is required",
 }
 
 
@@ -756,4 +757,6 @@ def _minimal_valid(
         kwargs = {**kwargs, "body": "hello"}
     elif label == "sip.domains.recording().update":
         kwargs = {**kwargs, "mode": "do-not-record"}
+    elif label == "sip.domains.message_waiting().update":
+        kwargs = {**kwargs, "new_messages": 1}
     return args, kwargs
