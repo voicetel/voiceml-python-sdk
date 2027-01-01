@@ -9,6 +9,17 @@ All notable changes to the VoiceML Python SDK are documented here. The format fo
 
 - Run lint, packaging, and tests on Python 3.14 while retaining the Python 3.10
   floor and the existing 3.10–3.13 test matrix.
+- Updated the package and module version metadata to 0.9.24.
+- Synchronized the vendored public OpenAPI fixture with canonical 0.9.24
+  (canonical snapshot SHA-256 `1b13ef740d5339fbc88f347c3b9e45e3645651fa9f03b093f019736fdc95472d`;
+  vendored fixture SHA-256 `631a020674312d4bbea913a4deee2c268c16b4596fa13691756e5877dc30e2ec`),
+  covering 207 paths and 366 operations. The Balance operation and field
+  descriptions now reflect carrier-billing live values and the 0.00/USD fallback
+  stubs.
+- The canonical snapshot also contains the previously unexposed
+  `meetingProvider.fetch` and `rtcTurnProvider.fetch` diagnostic reads and the
+  SIP domain update `DomainName` field. They remain unexposed by this source-only
+  fan-out; no runtime operation or request/response model was changed.
 
 ## [0.9.22] - 2026-12-26
 
