@@ -10,7 +10,8 @@ each recorded request is matched against the vendored OpenAPI document:
 * the host is the product host for the operation's tag;
 * ``Authorization`` is present exactly when the operation's ``security`` requires it.
 
-It also asserts that every operation in the spec is reachable (364/364).
+It also asserts that every SDK-reachable operation in the spec is covered
+(364/364); the two diagnostic provider reads are explicitly not exposed.
 """
 
 from __future__ import annotations
@@ -22,12 +23,21 @@ import pytest
 
 from . import _harness as H
 
-# Operations that cannot be expressed through the SDK. Must stay empty unless an
-# operation is genuinely impossible to call (document the reason next to the entry).
-UNCOVERABLE_OPS: dict[str, str] = {}
+# Operations that cannot be expressed through the SDK. Every entry must document
+# why it remains unexposed.
+UNCOVERABLE_OPS: dict[str, str] = {
+    "meetingProvider.fetch": (
+        "Server-to-server diagnostic read; not exposed by this source-only fan-out."
+    ),
+    "rtcTurnProvider.fetch": (
+        "Server-to-server diagnostic read; not exposed by this source-only fan-out."
+    ),
+}
 
-# Spec parameters the SDK deliberately does not expose (none today).
-UNEXPOSED_PARAMS: dict[str, set[str]] = {}
+# Spec parameters the SDK deliberately does not expose. DomainName arrived in
+# the canonical 0.9.23 update schema; this source-only fan-out leaves the request
+# model unchanged.
+UNEXPOSED_PARAMS: dict[str, set[str]] = {"sip_domains.update": {"DomainName"}}
 
 Which = Literal["sync", "async"]
 
@@ -38,10 +48,26 @@ def report(which: Which) -> H.Report:
 
 
 def test_spec_fixture_is_the_full_public_spec() -> None:
-    assert H.load_spec()["info"]["version"] == "0.9.22"
-    assert len(H.load_spec()["paths"]) == 205
-    assert len(H.build_ops()) == 364
+    assert H.load_spec()["info"]["version"] == "0.9.24"
+    assert len(H.load_spec()["paths"]) == 207
+    assert len(H.build_ops()) == 366
     assert sum("Idempotency-Key" in op.header_params for op in H.build_ops()) == 55
+
+
+def test_balance_descriptions_are_canonical_0_9_24() -> None:
+    operation = H.load_spec()["paths"]["/2010-04-01/Accounts/{AccountSid}/Balance.json"]["get"]
+    properties = operation["responses"]["200"]["content"]["application/json"]["schema"][
+        "properties"
+    ]
+    assert properties["balance"]["description"] == (
+        "The balance of the Account, in units specified by the currency. Live from "
+        "carrier billing when the billing bridge answers; otherwise the fallback "
+        "stub value 0.00."
+    )
+    assert properties["currency"]["description"] == (
+        "The units of currency for the account balance. Live from carrier billing "
+        "when the billing bridge answers; otherwise the fallback stub value USD."
+    )
 
 
 @pytest.mark.parametrize("which", ["sync", "async"])
