@@ -48,10 +48,18 @@ def report(which: Which) -> H.Report:
 
 
 def test_spec_fixture_is_the_full_public_spec() -> None:
-    assert H.load_spec()["info"]["version"] == "0.9.24"
+    assert H.load_spec()["info"]["version"] == "0.9.25"
     assert len(H.load_spec()["paths"]) == 207
     assert len(H.build_ops()) == 366
     assert sum("Idempotency-Key" in op.header_params for op in H.build_ops()) == 55
+
+
+def test_webhook_method_is_nullable_in_canonical_0_9_25() -> None:
+    method = H.load_spec()["components"]["schemas"]["ConversationsV1ServiceWebhookConfiguration"][
+        "properties"
+    ]["method"]
+    assert method["type"] == ["string", "null"]
+    assert method["enum"] == ["GET", "POST", None]
 
 
 def test_balance_descriptions_are_canonical_0_9_24() -> None:
